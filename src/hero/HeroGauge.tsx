@@ -5,16 +5,19 @@ import './hero.css'
 
 const FRAME_W = 1440, FRAME_H = 1024
 
-function ticks(r1: number, r2: number, step = 1.8, span = 90) {
+// Mirrors Figma's dashed "inside" strokes: a dash `dash` long every `dash + gap` along the circle of radius r2, `weight` deep.
+function ticks(r2: number, weight: number, dash: number, gap: number, span = 90) {
+  const r1 = r2 - weight, step = ((dash + gap) / r2) * (180 / Math.PI)
   const out: { a: number; x1: number; y1: number; x2: number; y2: number }[] = []
-  for (let a = -span; a <= span + 0.001; a += step) {
-    const t = (a * Math.PI) / 180, s = Math.sin(t), c = -Math.cos(t)
+  const n = Math.floor(span / step)
+  for (let k = -n; k <= n; k++) {   // centred on the top of the dial
+    const a = k * step, t = (a * Math.PI) / 180, s = Math.sin(t), c = -Math.cos(t)
     out.push({ a, x1: CX + s * r1, y1: CY + c * r1, x2: CX + s * r2, y2: CY + c * r2 })
   }
   return out
 }
-const GRAY = ticks(702, 726)
-const ORANGE = ticks(748, 762)
+const GRAY = ticks(1457.808 / 2, 16, 2, 16)   // Figma Ellipse 2: #E8E8E8, dash 2, gap 16, weight 16
+const ORANGE = ticks(1534 / 2, 8, 2, 8)        // Figma Ellipse 4: dash 2, gap 8, weight 8
 
 const icons = {
   cup: <path d="M2 4h9v5a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4zM11 5h1.5a2 2 0 0 1 0 4H11V8h1.5a1 1 0 0 0 0-2H11z" />,
@@ -60,10 +63,10 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
         <div className="hero-frame" ref={frame}>
           <svg className="hero-dial" viewBox={`0 0 ${FRAME_W} ${FRAME_H}`} aria-hidden="true">
             <circle cx={CX} cy={CY} r={690.8} fill="#f8f8f8" />
-            <g stroke="#e2e2e2" strokeWidth={2.6} strokeLinecap="round">
+            <g stroke="#e8e8e8" strokeWidth={2}>
               {GRAY.map(t => <line key={t.a} {...t} />)}
             </g>
-            <g data-h="oTicks" stroke="var(--left-orange)" strokeWidth={2.6} strokeLinecap="round">
+            <g data-h="oTicks" stroke="var(--left-orange)" strokeWidth={2}>
               {ORANGE.map(({ a, ...t }) => <line key={a} data-a={a} opacity={0} {...t} />)}
             </g>
             <rect data-h="needle" x={717.5} y={615} width={5} height={30.5} rx={1.5} fill="var(--left-orange)" opacity={0} />
