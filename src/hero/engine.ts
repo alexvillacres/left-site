@@ -1,0 +1,176 @@
+import { animate } from 'motion'
+import { STEPS, INCOME, DAILY, fmt, type Step } from './sequence'
+
+// Emil Kowalski's ease-in-out
+export const EASE = [0.77, 0, 0.175, 1] as const
+export const CX = 720, CY = 1349, STEP_DEG = 16.5
+const W = 320, G = 4
+const TRACK = '#e3e3e3', GREEN = '#a7c58b'
+
+type Anim = { stop: () => void; then: (f: () => void) => Promise<unknown> }
+
+export function createHero(root: HTMLElement, onStep: (i: number) => void) {
+  const q = <T extends Element = HTMLElement>(k: string) => root.querySelector(`[data-h="${k}"]`) as unknown as T
+  const num = q('num'), chip = q('chip'), lbl = q('lbl'), pill = q('pill')
+  const sE = q('sE'), sS = q('sS'), sR = q('sR')
+  const needle = q<SVGRectElement>('needle')
+  const dials = [q('d1'), q('d2'), q('d3')]
+  const rows = [...root.querySelectorAll<HTMLElement>('[data-h="row"]')]
+  const oTicks = [...root.querySelectorAll<SVGLineElement>('[data-h="oTicks"] line')]
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  const cur = { idx: -1, num: 0, spend: 0, dial: [0, 0, 0], dialOn: false, rows: 0, chip: '', lbl: '' }
+  let speed = 1, expOrange = false, runId = 0, live: Anim[] = []
+  const track = (a: Anim) => (live.push(a), a)
+  const stopAll = () => { live.forEach(a => { try { a.stop() } catch { /* done */ } }); live = [] }
+  const D = (s: number, inst?: boolean) => (inst || reduced ? 0 : s / speed)
+  const wait = (ms: number, id: number) =>
+    new Promise(r => setTimeout(r, ms / speed)).then(() => { if (id !== runId) throw new Error('cancelled') })
+
+  function arc(spend: number) {
+    const half = Math.min(85, (spend / DAILY) * 270)
+    for (const l of oTicks) {
+      const a = Math.abs(+l.dataset.a!)
+      const o = half <= 0 ? 0 : Math.max(0, 1 - a / half)
+      l.setAttribute('opacity', (o ** 0.8).toFixed(3))
+    }
+  }
+
+  function tweenNum(to: number, dur: number, delay = 0) {
+    const from = cur.num; cur.num = to
+    if (!dur) { num.textContent = fmt(to); return }
+    track(animate(from, to, { duration: dur, delay, ease: EASE, onUpdate: v => (num.textContent = fmt(v)) }))
+  }
+
+  function setChip(c: Step['chip'], dur: number) {
+    const key = c ? c.join('|') : ''
+    if (key === cur.chip) return
+    cur.chip = key
+    const apply = () => { if (c) { chip.className = `hero-chip k-${c[0]}` + (expOrange && c[0] === 'exp' ? ' orange' : ''); chip.textContent = c[1] } }
+    if (!dur) { apply(); animate(chip, { opacity: c ? 1 : 0, y: 0 }, { duration: 0 }); return }
+    track(animate(chip, { opacity: 0, y: -4 }, { duration: dur * 0.35, ease: EASE })).then(() => {
+      apply(); if (!c) return
+      track(animate(chip, { opacity: [0, 1], y: [6, 0] }, { duration: dur * 0.55, ease: EASE }))
+    })
+  }
+
+  function setLbl(t: string, dur: number) {
+    if (t === cur.lbl) return
+    cur.lbl = t
+    if (!dur) { lbl.textContent = t; lbl.style.opacity = '1'; return }
+    track(animate(lbl, { opacity: 0 }, { duration: dur * 0.3, ease: EASE })).then(() => {
+      lbl.textContent = t
+      track(animate(lbl, { opacity: 1 }, { duration: dur * 0.5, ease: EASE }))
+    })
+  }
+
+  function setBar(st: Step, dur: number) {
+    const [e, s] = st.bar
+    const n = 1 + +(e > 0) + +(s > 0), avail = W - G * (n - 1)
+    const we = (e / INCOME) * avail, ws = (s / INCOME) * avail
+    const ls = we + (e > 0 ? G : 0), lr = ls + ws + (s > 0 ? G : 0)
+    const o = { duration: dur, ease: EASE }
+    sE.classList.toggle('orange', expOrange)
+    track(animate(sE, { left: '0px', width: we + 'px' }, o))
+    track(animate(sS, { left: ls + 'px', width: ws + 'px' }, o))
+    track(animate(sR, { left: lr + 'px', width: W - lr + 'px', backgroundColor: st.green ? GREEN : TRACK }, o))
+  }
+
+  function setDial(on: boolean, base: number, dur: number, spin: boolean) {
+    dials.forEach((d, i) => {
+      const k = i + 1, span = d.firstElementChild as HTMLElement, val = base + DAILY * k, from = cur.dial[i]
+      cur.dial[i] = val
+      if (!dur) { animate(d, { rotate: on ? STEP_DEG * k : 0, opacity: on ? 1 : 0 }, { duration: 0 }); span.textContent = fmt(val); return }
+      if (spin) {
+        // spin each $61 marker out of the main number
+        span.textContent = fmt(val)
+        track(animate(d, { rotate: [0, STEP_DEG * k], opacity: [0, 1] }, { duration: dur * (0.8 + k * 0.2), delay: dur * 0.15 * k, ease: EASE }))
+      } else if (on) {
+        track(animate(from, val, { duration: dur, ease: EASE, onUpdate: v => (span.textContent = fmt(v)) }))
+      } else track(animate(d, { opacity: 0 }, { duration: dur * 0.4 }))
+    })
+    cur.dialOn = on
+  }
+
+  function setSpend(sp: number, nRows: number, dur: number) {
+    const from = cur.spend, on = sp > 0
+    cur.spend = sp
+    if (!dur) {
+      arc(sp); pill.textContent = fmt(sp)
+      animate(pill, { opacity: on ? 1 : 0, y: 0 }, { duration: 0 })
+      needle.setAttribute('opacity', on ? '1' : '0')
+    } else {
+      track(animate(from, sp, { duration: dur, ease: EASE, onUpdate: v => { arc(v); pill.textContent = fmt(v) } }))
+      if (on && !from) {
+        track(animate(pill, { opacity: 1, y: [6, 0] }, { duration: dur * 0.6, ease: EASE }))
+        track(animate(needle, { opacity: [0, 1] }, { duration: dur * 0.5 }))
+      }
+      if (!on && from) {
+        track(animate(pill, { opacity: 0 }, { duration: dur * 0.4 }))
+        track(animate(needle, { opacity: 0 }, { duration: dur * 0.4 }))
+      }
+    }
+    rows.forEach((el, i) => {
+      const show = i < nRows, was = i < cur.rows
+      if (!dur) { animate(el, { opacity: show ? 1 : 0, y: 0, scale: 1 }, { duration: 0 }); return }
+      if (show && !was) track(animate(el, { opacity: [0, 1], y: [-10, 0], scale: [0.97, 1] }, { duration: dur * 0.7, ease: EASE }))
+      if (!show && was) track(animate(el, { opacity: 0 }, { duration: dur * 0.4 }))
+    })
+    cur.rows = nRows
+  }
+
+  function go(i: number, inst?: boolean) {
+    const st = STEPS[i], prev = cur.idx
+    cur.idx = i; onStep(i)
+    if (i === 0) { tweenNum(INCOME, D(1.2, inst)); setBar(st, D(1.2, inst)); return }
+    const dur = D(i === 4 ? 1.6 : 0.9, inst)
+    tweenNum(st.num, dur, i === 4 && dur ? dur * 0.05 : 0)
+    setChip(st.chip, dur ? 0.7 / speed : 0)
+    setLbl(st.label, dur ? 0.7 / speed : 0)
+    setBar(st, dur)
+    if (st.dial) setDial(true, st.num, dur, !!dur && prev === 3)
+    else if (cur.dialOn || inst) setDial(false, st.num, dur, false)
+    setSpend(st.spend ?? 0, st.rows ?? 0, dur)
+  }
+
+  function reset() {
+    stopAll()
+    Object.assign(cur, { idx: -1, num: 0, chip: 'x', lbl: '' })
+    num.textContent = '$0'
+    setChip(null, 0); setLbl('income', 0); setDial(false, 0, 0, false); setSpend(0, 0, 0)
+    for (const el of [sE, sS, sR]) { el.style.width = '0px'; el.style.left = '0px' }
+    sR.style.backgroundColor = TRACK
+  }
+
+  async function play() {
+    const id = ++runId
+    reset()
+    try {
+      await wait(400, id)
+      for (let i = 0; i < STEPS.length; i++) { go(i); await wait(i === 0 ? 2000 : i === 4 ? 2800 : 1900, id) }
+      await wait(2200, id)
+      play()
+    } catch { /* cancelled */ }
+  }
+
+  function jump(i: number) {
+    runId++; reset()
+    for (let k = 0; k < i; k++) go(k, true)
+    go(i)
+  }
+
+  arc(0)
+  return {
+    play, jump,
+    next: () => jump(Math.min(STEPS.length - 1, cur.idx + 1)),
+    prev: () => jump(Math.max(0, cur.idx - 1)),
+    setSpeed: (s: number) => { speed = s },
+    setExpOrange: (v: boolean) => {
+      expOrange = v
+      sE.classList.toggle('orange', v)
+      chip.classList.toggle('orange', v && chip.classList.contains('k-exp'))
+    },
+    destroy: () => { runId++; stopAll() },
+  }
+}
+export type Hero = ReturnType<typeof createHero>
