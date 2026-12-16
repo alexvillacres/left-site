@@ -70,6 +70,14 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
   const pick = (i: number) => hero.current?.jump(i)
   const tab = Math.max(0, TABS.findIndex(t => step >= t.first && step <= t.last))
   const current = TABS[tab]
+  const hl = useRef<HTMLDivElement>(null)
+  const tabEls = useRef<(HTMLLIElement | null)[]>([])
+  useLayoutEffect(() => {
+    const box = hl.current, li = tabEls.current[tab]
+    if (!box || !li) return
+    const top = li.offsetTop, bottom = box.offsetHeight - top - li.offsetHeight
+    box.style.clipPath = `inset(${top}px 4px ${bottom}px 4px round 4px)`
+  }, [tab])
 
   return (
     <div className="hero-wrap">
@@ -126,12 +134,17 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
         <nav className="hero-guide" aria-label="How Left works">
           <ol>
             {TABS.map((t, i) => (
-              <li key={t.name} className={i === tab ? 'on' : ''}>
+              <li key={t.name} ref={el => { tabEls.current[i] = el }} className={i === tab ? 'on' : ''}>
                 <button aria-current={i === tab ? 'step' : undefined} onClick={() => pick(t.first)}>{t.name}</button>
                 <p>{t.help}</p>
               </li>
             ))}
           </ol>
+          {/* The active look (gray fill, full-strength text) is a copy of the list, clipped to the active tab.
+              Moving the clip slides the highlight from tab to tab. */}
+          <div className="hero-guide-hl" ref={hl} aria-hidden="true">
+            <ol>{TABS.map(t => <li key={t.name}><span>{t.name}</span></li>)}</ol>
+          </div>
         </nav>
       </div>
 
