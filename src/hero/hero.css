@@ -4,14 +4,7 @@
 .hero-wrap { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
 
 .hero-head { flex: none; display: flex; flex-direction: column; align-items: center; padding: 30px 16px 0; text-align: center; }
-.hero-logo { display: block; }
-/* support links: top right, level with the logo, muted */
 .hero-head { position: relative; }
-.hero-nav { position: absolute; top: 30px; right: 32px; height: 24px; display: flex; align-items: center; gap: 24px; }
-.hero-nav a { font-size: 13px; font-weight: 500; line-height: 20px; letter-spacing: -0.01em; color: rgba(2,2,2,.4); text-decoration: none; transition: color .2s; }
-.hero-nav a:hover { color: rgba(2,2,2,.7); }
-.hero-nav a:focus-visible { outline: 2px solid var(--left-orange); outline-offset: 2px; border-radius: 4px; }
-@media (max-width: 600px) { .hero-nav { right: 16px; gap: 16px; } .hero-logo { align-self: flex-start; } } /* phones: logo left, links right */
 /* Figma: 64px, 95% line height, -2% tracking; second line 40% black. Shrinks only on narrow screens. */
 .hero-h1 { margin: clamp(24px, 7.1dvh, 73px) 0 0; font-weight: 500; font-size: clamp(40px, 11vw, 64px); line-height: 0.95; letter-spacing: -0.02em; color: #020202; font-variation-settings: "opsz" 14; } /* Figma sets opsz 14; the browser would pick the tighter display cut at 64px */
 .hero-h1 span { color: rgba(2, 2, 2, 0.4); }

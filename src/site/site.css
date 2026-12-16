@@ -1,0 +1,23 @@
+/* Shared top bar. Its parent is position: relative with 30px top padding; the links sit 30px from the right to match. */
+.site-logo { display: block; width: 24px; height: 24px; }
+.site-logo img { display: block; }
+.site-logo:focus-visible, .site-nav a:focus-visible { outline: 2px solid var(--left-orange, #f2683a); outline-offset: 2px; border-radius: 4px; }
+.site-nav { position: absolute; top: 30px; right: 30px; height: 24px; display: flex; align-items: center; gap: 24px; }
+.site-nav a { font-size: 13px; font-weight: 500; line-height: 20px; letter-spacing: -0.01em; color: rgba(2,2,2,.4); text-decoration: none; transition: color .2s; }
+.site-nav a:hover, .site-nav a[aria-current="page"] { color: rgba(2,2,2,.7); }
+@media (max-width: 600px) { .site-nav { gap: 16px; } .site-logo { align-self: flex-start; margin-left: 14px; } } /* phones: logo left (30px in), links right */
+
+/* Support and Privacy pages: same header as home, then a single readable column. No footer. */
+.site-head { position: relative; display: flex; flex-direction: column; align-items: center; padding: 30px 16px 0; }
+.doc { max-width: 648px; margin: 0 auto; padding: 88px 24px 120px; }
+.doc h1 { margin: 0; font-size: 40px; font-weight: 500; line-height: 1.1; letter-spacing: -0.035em; color: #020202; }
+.doc .updated { margin: 14px 0 0; font-size: 14px; color: rgba(2,2,2,.55); }
+.doc .lede { margin: 28px 0 0; font-size: 19px; line-height: 1.55; color: #111; }
+.doc h2 { margin: 52px 0 10px; font-size: 19px; font-weight: 500; line-height: 1.35; color: #111; }
+.doc p, .doc li { font-size: 16px; line-height: 1.65; color: rgba(2,2,2,.6); }
+.doc p { margin: 0; }
+.doc ul { margin: 0; padding-left: 18px; }
+.doc li + li { margin-top: 4px; }
+.doc a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.doc .lede a { color: #111; }
+@media (max-width: 600px) { .doc { padding-top: 56px; } .doc h1 { font-size: 34px; } .doc .lede { font-size: 17px; } }
