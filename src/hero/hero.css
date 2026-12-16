@@ -50,4 +50,4 @@
 .hero-steps button { box-shadow: none; height: 36px; padding: 0 11px; }
 
 /* fixed-width digit cells (digits.ts) stand in for tabular figures, which DM Sans lacks */
-.tn-d { display: inline-block; width: .6em; text-align: center; }
+.tn-d { display: inline-block; width: .68em; text-align: center; } /* DM Sans’s widest figure, 0, is .675em */
