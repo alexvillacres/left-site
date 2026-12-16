@@ -7,7 +7,7 @@ export const DAILY = Math.round((INCOME - EXPENSES - SAVINGS) / DAYS) // 61
 
 export const PURCHASES = [
   { name: 'Morning cortado', amount: 5, icon: 'cup' },
-  { name: 'MTA', amount: 3, icon: 'train' },
+  { name: "Trader Joe's", amount: 33, icon: 'apple' },
 ] as const
 
 export type ChipKind = 'exp' | 'sav' | 'spd' | 'div' | 'spt'
@@ -35,7 +35,7 @@ export const STEPS: Step[] = [
   { name: 'Spendable', num: INCOME - EXPENSES - SAVINGS, chip: ['spd', `÷ ${DAYS} days`], label: 'spendable', bar: [EXPENSES, SAVINGS], green: true },
   { name: `÷ ${DAYS}`, num: DAILY, chip: ['div', 'per day'], label: 'left per day', bar: [EXPENSES, SAVINGS], green: true, dial: true, spend: 0 },
   ...PURCHASES.map((p, i): Step => ({
-    name: (w => w[0].toUpperCase() + w.slice(1))(p.name.split(' ').pop()!),
+    name: ['Cortado', "Trader Joe's"][i] ?? p.name,
     num: DAILY - spent(i + 1),
     chip: ['spt', `-${fmt(p.amount)}`],
     label: 'left today',

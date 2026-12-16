@@ -54,7 +54,7 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
   const gRing = q<SVGGElement>('gTicks'), oRing = q<SVGGElement>('oTicks')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-  const cur = { idx: -1, num: 0, spend: 0, dial: [0, 0, 0], dialOn: false, rows: 0, chip: '', lbl: '' }
+  const cur = { idx: -1, num: 0, spend: 0, last: 0, dial: [0, 0, 0], dialOn: false, rows: 0, chip: '', lbl: '' }
   let speed = 1, expOrange = true, runId = 0, live: Anim[] = []
   const track = (a: Anim) => (live.push(a), a)
   const stopAll = () => { live.forEach(a => { try { a.stop() } catch { /* done */ } }); live = [] }
@@ -138,15 +138,17 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
     cur.dialOn = on
   }
 
+  // the pill above the needle shows the latest purchase; the orange arc shows everything spent today
   function setSpend(sp: number, nRows: number, dur: number) {
-    const from = cur.spend, on = sp > 0
-    cur.spend = sp
+    const from = cur.spend, on = sp > 0, last = Math.max(0, sp - from) || (on ? cur.last : 0), lastFrom = cur.last
+    cur.spend = sp; cur.last = last
     if (!dur) {
-      arc(sp); setMoney(pill, '-' + fmt(sp))
+      arc(sp); setMoney(pill, '-' + fmt(last))
       animate(pill, { opacity: on ? 1 : 0, y: 0 }, { duration: 0 })
       needle.setAttribute('opacity', on ? '1' : '0')
     } else {
-      track(animate(from, sp, { duration: dur, ease: EASE, onUpdate: v => { arc(v); setMoney(pill, '-' + fmt(v)) } }))
+      track(animate(from, sp, { duration: dur, ease: EASE, onUpdate: arc }))
+      track(animate(lastFrom, last, { duration: dur, ease: EASE, onUpdate: v => setMoney(pill, '-' + fmt(v)) }))
       if (on && !from) {
         track(animate(pill, { opacity: 1, y: [6, 0] }, { duration: dur * 0.6, ease: EASE }))
         track(animate(needle, { opacity: [0, 1] }, { duration: dur * 0.5 }))
@@ -182,8 +184,8 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
     // the gray ring turns by the change in the main number; the markers ride along once they're out
     const dNum = st.num - cur.num, dSpend = (st.spend ?? 0) - cur.spend
     spin(gRing, -grayTicks(dNum) * GRAY_PITCH, dur, cur.dialOn && !!st.dial && prev !== 3)
-    // the orange ring turns one tick per dollar of each purchase
-    if (dSpend > 0) spin(oRing, Math.min(30, Math.round(dSpend)) * ORANGE_PITCH, dur, false)
+    // the orange ring turns one tick per dollar of each purchase (max 40)
+    if (dSpend > 0) spin(oRing, Math.min(40, Math.round(dSpend)) * ORANGE_PITCH, dur, false)
     tweenNum(st.num, dur, i === 4 && dur ? dur * 0.05 : 0)
     setChip(st.chip, dur ? 0.7 / speed : 0)
     setLbl(st.label, dur ? 0.7 / speed : 0)
