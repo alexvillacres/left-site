@@ -37,7 +37,6 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
   const frame = useRef<HTMLDivElement>(null)
   const hero = useRef<Hero>(null)
   const [step, setStep] = useState(-1)
-  const [beat, setBeat] = useState({ n: 0, dwell: 0 }) // n restarts the progress fill; dwell is its length in ms
   const [slow, setSlow] = useState(false)
 
   // Fit the dial stage into the space under the heading, never above 1:1, pinned to the bottom.
@@ -55,7 +54,7 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
   }, [])
 
   useEffect(() => {
-    const h = createHero(frame.current!, (i, dwell) => { setStep(i); setBeat(b => ({ n: b.n + 1, dwell })) })
+    const h = createHero(frame.current!, i => setStep(i))
     hero.current = h
     h.play()
     const onKey = (e: KeyboardEvent) => {
@@ -69,7 +68,6 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
 
   // Clicking a step shows it and stops autoplay there.
   const pick = (i: number) => hero.current?.jump(i)
-  const fill = (i: number) => (i < step ? 'done' : i === step ? (beat.dwell ? 'run' : 'done') : '')
   const current = STEPS[Math.max(0, step)]
 
   return (
@@ -123,12 +121,11 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
             <span className="cat cat-spd" data-h="catR"><b>Spendable</b></span>
           </div>
         </div>
-        {/* The guide: a vertical stepper beside the dial on wide screens, dots under it on phones. */}
+        {/* The guide: step tabs with the active step's line beside them on wide screens, dots under the dial on phones. */}
         <nav className="hero-guide" aria-label="How Left works">
           <ol>
             {STEPS.map((s, i) => (
               <li key={s.name} className={i === step ? 'on' : ''}>
-                <span className="bar"><i key={i === step ? beat.n : 'x'} className={fill(i)} style={{ animationDuration: `${beat.dwell}ms` }} /></span>
                 <button aria-current={i === step ? 'step' : undefined} onClick={() => pick(i)}>{s.name}</button>
                 <p>{s.help}</p>
               </li>

@@ -61,24 +61,17 @@
 .hero-ctl button[aria-pressed="true"] { background: #111; color: #fff; }
 .hero-ctl button:focus-visible { outline: 2px solid var(--left-orange); outline-offset: 1px; }
 
-/* Guide, wide screens: a vertical stepper in the empty top-left of the dial stage (above the ring).
-   Each step has a thin line; done steps are dark, the current one fills over the time autoplay stays on it. */
-.hero-guide { position: absolute; left: max(32px, calc(50% - 680px)); top: 24px; width: 240px; z-index: 2; }
-.hero-guide ol { list-style: none; margin: 0; padding: 0; }
-.hero-guide li { position: relative; padding: 5px 0 5px 16px; }
-.hero-guide .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: #ececec; overflow: hidden; }
-.hero-guide li:first-child .bar { border-radius: 2px 2px 0 0; }
-.hero-guide li:last-child .bar { border-radius: 0 0 2px 2px; }
-.hero-guide .bar i { position: absolute; inset: 0; background: #020202; transform-origin: top; transform: scaleY(0); }
-.hero-guide .bar i.done { transform: none; }
-.hero-guide .bar i.run { animation: hero-fill linear forwards; }
-@keyframes hero-fill { from { transform: scaleY(0); } to { transform: none; } }
-.hero-guide button { display: block; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; line-height: 20px; color: rgba(2,2,2,.3); cursor: pointer; transition: color .3s; text-align: left; }
-.hero-guide button:hover { color: rgba(2,2,2,.6); }
-.hero-guide li.on button { color: #020202; }
-.hero-guide button:focus-visible { outline: 2px solid var(--left-orange); outline-offset: 2px; border-radius: 4px; }
-.hero-guide p { margin: 0; max-height: 0; opacity: 0; overflow: hidden; font-size: 13px; line-height: 18px; color: rgba(2,2,2,.5); transition: max-height .4s cubic-bezier(.4,0,.2,1), opacity .3s, margin .4s; }
-.hero-guide li.on p { max-height: 40px; opacity: 1; margin-top: 2px; }
+/* Guide, wide screens: a small floating card of step tabs in the empty top-left of the dial stage (above the ring).
+   The active tab is filled; its helper line sits beside the card. */
+.hero-guide { position: absolute; left: max(32px, calc(50% - 680px)); top: 24px; z-index: 2; }
+.hero-guide ol { list-style: none; margin: 0; padding: 4px; display: flex; flex-direction: column; gap: 2px; border-radius: 12px; background: rgba(255,255,255,.92); box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 4px 16px rgba(0,0,0,.06); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.hero-guide li { position: relative; }
+.hero-guide button { display: block; width: 100%; height: 26px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 12px; color: #333; text-align: left; white-space: nowrap; cursor: pointer; transition: background .2s, color .2s; }
+.hero-guide button:hover { background: #f1f1f1; }
+.hero-guide li.on button { background: #111; color: #fff; }
+.hero-guide button:focus-visible { outline: 2px solid var(--left-orange); outline-offset: 1px; }
+.hero-guide p { position: absolute; left: calc(100% + 16px); top: 50%; transform: translateY(-50%); width: 220px; margin: 0; font-size: 13px; line-height: 18px; color: rgba(2,2,2,.5); opacity: 0; pointer-events: none; transition: opacity .3s; }
+.hero-guide li.on p { opacity: 1; }
 
 /* Guide, phones and narrow windows: dots and the current line under the dial. */
 .hero-dots { display: none; flex: none; padding: 8px 20px max(20px, env(safe-area-inset-bottom)); text-align: center; }
@@ -95,7 +88,6 @@
   .hero-dots { display: block; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-guide .bar i.run { animation: none; transform: none; }
   .hero-dots p { animation: none; }
 }
 
