@@ -110,11 +110,13 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
       cur.dial[i] = val
       if (!dur) { animate(d, { rotate: on ? STEP_DEG * k : 0, opacity: on ? 1 : 0 }, { duration: 0 }); setMoney(span, fmt(val)); return }
       if (spin) {
-        // spin each $61 marker out of the main number
+        // the next-day markers fade in where they sit, one after another
         setMoney(span, fmt(val))
-        track(animate(d, { rotate: [0, STEP_DEG * k], opacity: [0, 1] }, { duration: dur * (0.8 + k * 0.2), delay: dur * 0.15 * k, ease: EASE }))
+        animate(d, { rotate: STEP_DEG * k }, { duration: 0 })
+        track(animate(d, { opacity: [0, 1] }, { duration: dur * 0.45, delay: dur * (0.2 + 0.18 * (k - 1)), ease: EASE }))
       } else if (on) {
-        track(animate(from, val, { duration: dur, ease: EASE, onUpdate: v => setMoney(span, fmt(v)) }))
+        // after each purchase the markers count down after the main number, one after another
+        track(animate(from, val, { duration: dur, delay: dur * 0.15 * k, ease: EASE, onUpdate: v => setMoney(span, fmt(v)) }))
       } else track(animate(d, { opacity: 0 }, { duration: dur * 0.4 }))
     })
     cur.dialOn = on
