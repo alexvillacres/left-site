@@ -71,6 +71,8 @@
 .hero-guide-hl span { color: var(--ink); }
 .hero-guide p { position: absolute; left: calc(100% + var(--space-5)); top: 50%; transform: translateY(-50%); width: 240px; margin: 0; font-size: var(--text-sm); line-height: 1.4; color: var(--ink-40); opacity: 0; pointer-events: none; transition: opacity var(--dur); }
 .hero-guide li.on p { opacity: 1; }
+/* Hovering another tab previews its line, a step lighter than the active one's */
+.hero-guide li:not(.on):hover p { opacity: 1; color: var(--ink-30); }
 
 /* Guide, phones and narrow windows: dots and the current line under the dial. */
 .hero-dots { display: none; flex: none; padding: var(--space-2) var(--space-5) max(var(--space-5), env(safe-area-inset-bottom)); text-align: center; }
