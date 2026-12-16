@@ -207,24 +207,23 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
     cur.rows = nRows
   }
 
-  // Spring a tick ring (and the next-day markers riding on it) from `deg` back to rest.
-  // A drop in value starts it clockwise, so it visibly turns back towards the left.
-  function spin(ring: SVGGElement, deg: number, dur: number, withMarkers: boolean) {
+  // Turn a tick ring from `deg` back to rest by whole ticks, so the start offset is invisible.
+  // The next-day markers stay put: offsetting them the same way made them visibly jump.
+  function spin(ring: SVGGElement, deg: number, dur: number) {
     if (!dur || !deg) return
     const duration = dur * 0.9
     track(animate(deg, 0, { ...TURN, duration, onUpdate: v => ring.setAttribute('transform', `rotate(${v} ${CX} ${CY})`) }))
-    if (withMarkers) dials.forEach((d, i) => track(animate(d, { rotate: [STEP_DEG * (i + 1) + deg, STEP_DEG * (i + 1)] }, { ...TURN, duration })))
   }
 
   function go(i: number, inst?: boolean) {
     const st = STEPS[i], prev = cur.idx
     cur.idx = i; onStep(i)
-    if (i === 0) { spin(gRing, -grayTicks(INCOME - cur.num) * GRAY_PITCH, D(1.2, inst), false); tweenNum(INCOME, D(1.2, inst)); setBar(st, D(1.2, inst)); return }
+    if (i === 0) { spin(gRing, -grayTicks(INCOME - cur.num) * GRAY_PITCH, D(1.2, inst)); tweenNum(INCOME, D(1.2, inst)); setBar(st, D(1.2, inst)); return }
     const isDiv = !!st.dial && !STEPS[prev]?.dial // the ÷ step: first step with the dial out
     const dur = D(isDiv || st.next ? 1.6 : 0.9, inst)
     // the gray ring turns by the change in the main number; the markers ride along once they're out
     const dNum = st.num - cur.num, dSpend = (st.spend ?? 0) - cur.spend
-    if (!st.next) spin(gRing, -grayTicks(dNum) * GRAY_PITCH, dur, cur.dialOn && !!st.dial && !isDiv)
+    if (!st.next) spin(gRing, -grayTicks(dNum) * GRAY_PITCH, dur)
     // the orange ring turns one tick per dollar of each purchase (max 40)
     if (dSpend > 0 && dur) {
       const deg = Math.min(40, Math.round(dSpend)) * ORANGE_PITCH
