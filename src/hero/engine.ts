@@ -257,6 +257,17 @@ export function createHero(root: HTMLElement, onStep: (i: number, dwell: number)
     setSpend(st.spend ?? 0, st.rows ?? 0, dur)
   }
 
+  // Animate back to the opening state: number to $0, dial and markers away, meter empty, caption 'income'.
+  function rewind(dur: number) {
+    spin(gRing, grayTicks(INCOME) * GRAY_PITCH, dur) // the income turn, played backwards
+    tweenNum(0, dur)
+    setChip(null, dur ? 0.7 / speed : 0)
+    setLbl('income', dur ? 0.7 / speed : 0)
+    setDial(false, 0, dur, false)
+    setSpend(0, 0, dur)
+    setBar({ ...STEPS[0], bar: [0, 0], green: false }, dur)
+  }
+
   function reset() {
     stopAll()
     gRing.removeAttribute('transform'); ring.rot = 0
@@ -281,6 +292,8 @@ export function createHero(root: HTMLElement, onStep: (i: number, dwell: number)
         const ms = STEPS[i].hold
         dwell = ms; go(i); await wait(ms, id)
       }
+      // wind everything back to the start (the dial turns back as the number counts down), then loop
+      rewind(D(1.4)); await wait(1800, id)
       play()
     } catch { /* cancelled */ }
   }
