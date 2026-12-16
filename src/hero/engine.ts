@@ -265,10 +265,9 @@ export function createHero(root: HTMLElement, onStep: (i: number, dwell: number)
     try {
       await wait(400, id)
       for (let i = 0; i < STEPS.length; i++) {
-        const ms = i === 0 ? 2000 : STEPS[i].land ? 2800 : 1900, last = i === STEPS.length - 1
-        dwell = ms + (last ? 2200 : 0); go(i); await wait(ms, id)
+        const ms = STEPS[i].hold
+        dwell = ms; go(i); await wait(ms, id)
       }
-      await wait(2200, id)
       play()
     } catch { /* cancelled */ }
   }

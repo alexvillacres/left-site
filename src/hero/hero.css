@@ -5,6 +5,13 @@
 
 .hero-head { flex: none; display: flex; flex-direction: column; align-items: center; padding: 30px 16px 0; text-align: center; }
 .hero-logo { display: block; }
+/* support links: top right, level with the logo, muted */
+.hero-head { position: relative; }
+.hero-nav { position: absolute; top: 30px; right: 32px; height: 24px; display: flex; align-items: center; gap: 24px; }
+.hero-nav a { font-size: 13px; font-weight: 500; line-height: 20px; letter-spacing: -0.01em; color: rgba(2,2,2,.4); text-decoration: none; transition: color .2s; }
+.hero-nav a:hover { color: rgba(2,2,2,.7); }
+.hero-nav a:focus-visible { outline: 2px solid var(--left-orange); outline-offset: 2px; border-radius: 4px; }
+@media (max-width: 600px) { .hero-nav { right: 16px; gap: 16px; } .hero-logo { align-self: flex-start; } } /* phones: logo left, links right */
 /* Figma: 64px, 95% line height, -2% tracking; second line 40% black. Shrinks only on narrow screens. */
 .hero-h1 { margin: clamp(24px, 7.1dvh, 73px) 0 0; font-weight: 500; font-size: clamp(40px, 11vw, 64px); line-height: 0.95; letter-spacing: -0.02em; color: #020202; font-variation-settings: "opsz" 14; } /* Figma sets opsz 14; the browser would pick the tighter display cut at 64px */
 .hero-h1 span { color: rgba(2, 2, 2, 0.4); }
@@ -55,7 +62,7 @@
 .hero-pill { left: 0; right: 0; margin: auto; width: fit-content; top: 542px; height: 27px; padding: 0 8px; border-radius: 7px; background: #fde4da; color: var(--left-orange); font-size: 17px; font-weight: 500; line-height: 27px; opacity: 0; font-variant-numeric: tabular-nums; }
 
 /* dev-only controls: a small floating bar on the left edge, clear of the visual */
-.hero-ctl { position: fixed; right: 12px; top: 12px; display: flex; gap: 2px; padding: 4px; border-radius: 12px; background: rgba(255,255,255,.92); box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 4px 16px rgba(0,0,0,.06); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 12px; z-index: 10; }
+.hero-ctl { position: fixed; right: 12px; bottom: 12px; display: flex; gap: 2px; padding: 4px; border-radius: 12px; background: rgba(255,255,255,.92); box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 4px 16px rgba(0,0,0,.06); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 12px; z-index: 10; }
 .hero-ctl button { font: inherit; height: 26px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: #333; cursor: pointer; }
 .hero-ctl button:hover { background: #f1f1f1; }
 .hero-ctl button[aria-pressed="true"] { background: #111; color: #fff; }
