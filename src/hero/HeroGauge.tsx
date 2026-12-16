@@ -3,7 +3,13 @@ import { createHero, CX, CY, type Hero } from './engine'
 import { PURCHASES, STEPS } from './sequence'
 import './hero.css'
 
-const FRAME_W = 1440, FRAME_H = 1024
+const FRAME_W = 1440
+// Only the dial part of the 1440x1024 Figma frame (from the purchase rows at y=369 down) is scaled;
+// the heading is laid out at its real size above it.
+const STAGE_TOP = 369, STAGE_H = 1024 - STAGE_TOP
+const STAGE_CONTENT_H = 930 - STAGE_TOP // down to just under the bar; the rest is croppable dial
+const STAGE_GAP = 16 // breathing room under the heading
+const STAGE_MIN_W = 420 // keep the rows and bar (337px / 320px) clear of the screen edges
 
 // Mirrors Figma's dashed "inside" strokes: a dash `dash` long every `dash + gap` along the circle of radius r2, `weight` deep.
 function ticks(r2: number, weight: number, dash: number, gap: number, span = 90) {
@@ -32,14 +38,15 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
   const [slow, setSlow] = useState(false)
   const [expOrange, setExpOrange] = useState(false)
 
-  // scale the 1440x1024 design frame to fit inside the viewport-sized container: centred across, pinned to the bottom
+  // Fit the dial stage into the space under the heading, never above 1:1, pinned to the bottom.
+  // When space is short, crop the empty strip under the bar before shrinking anything.
   useLayoutEffect(() => {
     const el = wrap.current!
     const ro = new ResizeObserver(() => {
-      const w = el.clientWidth, h = el.clientHeight
-      const s = Math.min(w / FRAME_W, h / FRAME_H)
-      const x = (w - FRAME_W * s) / 2, y = h - FRAME_H * s // pin to the bottom so the dial meets the edge
-      frame.current!.style.transform = `translate(${x}px, ${y}px) scale(${s})`
+      const h = el.clientHeight - STAGE_GAP
+      const s = Math.min(1, h / STAGE_CONTENT_H, el.clientWidth / STAGE_MIN_W)
+      const dy = Math.max(0, STAGE_H * s - h)
+      frame.current!.style.transform = `translateX(-50%) translateY(${dy}px) scale(${s})`
     })
     ro.observe(el)
     return () => ro.disconnect()
@@ -58,10 +65,19 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
   }, [controls])
 
   return (
-    <>
-      <div className="hero-wrap" ref={wrap}>
+    <div className="hero-wrap">
+      <header className="hero-head">
+        <svg className="hero-logo" width="21" height="21" viewBox="0 0 21 21" aria-label="Left">
+          <rect width="21" height="21" rx="3" fill="#111" />
+          <rect x="3" y="3" width="10" height="7" rx="1" fill="#fff" />
+        </svg>
+        <h1 className="hero-h1">Know what’s left.</h1>
+        <p className="hero-sub">One number for today, so checking your budget feels as normal as checking email.</p>
+      </header>
+
+      <div className="hero-stage" ref={wrap}>
         <div className="hero-frame" ref={frame}>
-          <svg className="hero-dial" viewBox={`0 0 ${FRAME_W} ${FRAME_H}`} aria-hidden="true">
+          <svg className="hero-dial" viewBox={`0 0 ${FRAME_W} 1024`} aria-hidden="true">
             <circle cx={CX} cy={CY} r={690.8} fill="#f8f8f8" />
             <g stroke="#e8e8e8" strokeWidth={2}>
               {GRAY.map(t => <line key={t.a} {...t} />)}
@@ -71,13 +87,6 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
             </g>
             <rect data-h="needle" x={717.5} y={615} width={5} height={30.5} rx={1.5} fill="var(--left-orange)" opacity={0} />
           </svg>
-
-          <svg className="hero-logo" width="21" height="21" viewBox="0 0 21 21" aria-label="Left">
-            <rect width="21" height="21" rx="3" fill="#111" />
-            <rect x="3" y="3" width="10" height="7" rx="1" fill="#fff" />
-          </svg>
-          <h1 className="hero-h1">Know what’s left.</h1>
-          <p className="hero-sub">One number for today, so checking your budget feels as normal as checking email.</p>
 
           <div className="hero-tx">
             {PURCHASES.map(p => (
@@ -90,7 +99,7 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
           </div>
           <div className="hero-pill" data-h="pill">$0</div>
           {['d1', 'd2', 'd3'].map(k => <div className="hero-dl" data-h={k} key={k}><span /></div>)}
-          <div className="hero-num" data-h="num">$0</div>
+          <div className="hero-dl hero-num"><span data-h="num">$0</span></div>
           <div className="hero-chip" data-h="chip" />
           <div className="hero-lbl" data-h="lbl">income</div>
           <div className="hero-bar"><i data-h="sR" /><i data-h="sE" className="exp" /><i data-h="sS" className="sav" /></div>
@@ -109,6 +118,6 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
           <button aria-pressed={expOrange} onClick={() => { hero.current?.setExpOrange(!expOrange); setExpOrange(!expOrange) }}>Expenses in orange</button>
         </div>
       )}
-    </>
+    </div>
   )
 }

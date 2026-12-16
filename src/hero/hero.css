@@ -1,16 +1,20 @@
 :root { --left-orange: #f2683a; --left-blue: #a8b8f2; --left-gray: #c9c9c9; }
 
-/* The design is a 1440x1024 frame; we scale it to fit the viewport (no scrolling). */
-.hero-wrap { position: relative; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; }
-.hero-frame { position: absolute; left: 0; top: 0; width: 1440px; height: 1024px; transform-origin: 0 0; }
-.hero-frame > * { position: absolute; }
-.hero-dial { inset: 0; }
-.hero-logo { left: 710px; top: 32px; }
-.hero-h1 { left: 0; right: 0; top: 170px; margin: 0; text-align: center; font-weight: 400; font-size: 29px; letter-spacing: -.01em; }
-.hero-sub { left: 552px; top: 217px; width: 335px; margin: 0; text-align: center; font-size: 13.5px; line-height: 1.3; color: #6d6d6d; }
+/* One screen, no scrolling: heading at its real size on top, the dial stage fills the rest. */
+.hero-wrap { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
 
-.hero-num { left: 0; right: 0; top: 696px; text-align: center; font-size: 34px; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.hero-chip { left: 0; right: 0; margin: auto; width: fit-content; top: 744px; height: 23px; padding: 0 9px; border-radius: 7px; font-size: 12px; line-height: 23px; white-space: nowrap; opacity: 0; }
+.hero-head { flex: none; display: flex; flex-direction: column; align-items: center; padding: 32px 16px 0; text-align: center; }
+.hero-logo { display: block; }
+.hero-h1 { margin: clamp(24px, 11.4dvh, 117px) 0 0; font-weight: 500; font-size: 29px; line-height: 1.2; letter-spacing: -.01em; }
+.hero-sub { margin: 9px 0 0; max-width: 335px; font-size: 13.5px; line-height: 1.3; color: #6d6d6d; }
+
+/* The dial part of the 1440x1024 Figma frame (y >= 369), scaled down only when the stage is too short or narrow. */
+.hero-stage { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; }
+.hero-frame { position: absolute; left: 50%; bottom: 0; width: 1440px; height: 1024px; transform-origin: 50% 100%; transform: translateX(-50%); }
+.hero-frame > * { position: absolute; }
+.hero-dial { inset: 0; overflow: visible; }
+
+.hero-chip { left: 0; right: 0; margin: auto; width: fit-content; top: 744px; height: 23px; padding: 0 9px; border-radius: 7px; font-size: 12px; font-weight: 500; line-height: 23px; white-space: nowrap; opacity: 0; }
 .k-exp, .k-div, .k-spt { background: #ececec; color: #8a8a8a; }
 .k-exp.orange { background: #fde4da; color: var(--left-orange); }
 .k-sav { background: #e6ebfc; color: #8296df; }
@@ -23,18 +27,21 @@
 .hero-bar i.exp.orange { background: var(--left-orange); }
 .hero-bar i.sav { background: var(--left-blue); }
 
-/* $61 markers: a 0x0 pivot at the dial centre, rotated; the label sits on the rim */
+/* Numbers on the gauge: a 0x0 pivot at the dial centre, rotated for the $61 markers.
+   Every label is centred on the same circle (Figma's text path, r = 634.93) so they line up. */
 .hero-dl { left: 720px; top: 1349px; width: 0; height: 0; opacity: 0; }
-.hero-dl span { position: absolute; left: 0; top: -680px; transform: translateX(-50%); font-size: 22px; color: #cdcdcd; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hero-dl span { position: absolute; left: 0; bottom: 634.93px; transform: translate(-50%, 50%); line-height: 1; font-size: 22px; font-weight: 500; color: #cdcdcd; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hero-dl.hero-num { opacity: 1; }
+.hero-num span { font-size: 34px; color: #111; letter-spacing: -.01em; }
 
 .hero-tx { left: 552px; top: 369px; width: 337px; }
 .hero-row { display: flex; align-items: center; gap: 12px; height: 51px; padding: 0 18px 0 9px; margin-bottom: 7px; border-radius: 26px; background: #f1f1f1; font-size: 14px; opacity: 0; }
 .hero-row .ic { width: 33px; height: 33px; border-radius: 50%; background: #e6e6e6; display: grid; place-items: center; color: #8e8e8e; }
 .hero-row b { font-weight: 400; flex: 1; }
-.hero-pill { left: 0; right: 0; margin: auto; width: fit-content; top: 542px; height: 27px; padding: 0 8px; border-radius: 7px; background: #fde4da; color: var(--left-orange); font-size: 17px; line-height: 27px; opacity: 0; font-variant-numeric: tabular-nums; }
+.hero-pill { left: 0; right: 0; margin: auto; width: fit-content; top: 542px; height: 27px; padding: 0 8px; border-radius: 7px; background: #fde4da; color: var(--left-orange); font-size: 17px; font-weight: 500; line-height: 27px; opacity: 0; font-variant-numeric: tabular-nums; }
 
 /* dev-only controls */
-.hero-ctl { position: fixed; left: 0; right: 0; bottom: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0 12px; font-size: 14px; z-index: 10; }
+.hero-ctl { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 8px 12px 12px; font-size: 14px; z-index: 10; }
 .hero-ctl button { font: inherit; height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: #fff; color: #222; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .hero-ctl button[aria-pressed="true"] { background: #111; color: #fff; }
 .hero-ctl button:focus-visible { outline: 2px solid var(--left-orange); outline-offset: 2px; }
