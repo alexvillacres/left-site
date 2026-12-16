@@ -3,10 +3,13 @@
 /* One screen, no scrolling: heading at its real size on top, the dial stage fills the rest. */
 .hero-wrap { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
 
-.hero-head { flex: none; display: flex; flex-direction: column; align-items: center; padding: 32px 16px 0; text-align: center; }
+.hero-head { flex: none; display: flex; flex-direction: column; align-items: center; padding: 30px 16px 0; text-align: center; }
 .hero-logo { display: block; }
-.hero-h1 { margin: clamp(24px, 11.4dvh, 117px) 0 0; font-weight: 500; font-size: 29px; line-height: 1.2; }
-.hero-sub { margin: 9px 0 0; max-width: 335px; font-size: 13.5px; line-height: 1.3; color: #6d6d6d; }
+/* Figma: 64px, 95% line height, -2% tracking; second line 40% black. Shrinks only on narrow screens. */
+.hero-h1 { margin: clamp(24px, 7.1dvh, 73px) 0 0; font-weight: 500; font-size: clamp(40px, 11vw, 64px); line-height: 0.95; letter-spacing: -0.02em; color: #020202; font-variation-settings: "opsz" 14; } /* Figma sets opsz 14; the browser would pick the tighter display cut at 64px */
+.hero-h1 span { color: rgba(2, 2, 2, 0.4); }
+.hero-store { margin-top: 32px; display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-radius: 100px; background: #121212; color: #fff; font-size: 14px; font-weight: 500; line-height: 1.5; letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; }
+.hero-store svg { display: block; margin: 0 2.875px; } /* icon centred in an 18px box, as in Figma */
 
 /* The dial part of the 1440x1024 Figma frame (y >= 369), scaled down only when the stage is too short or narrow. */
 .hero-stage { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; }
