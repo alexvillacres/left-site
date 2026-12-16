@@ -201,20 +201,28 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
     const st = STEPS[i], prev = cur.idx
     cur.idx = i; onStep(i)
     if (i === 0) { spin(gRing, -grayTicks(INCOME - cur.num) * GRAY_PITCH, D(1.2, inst), false); tweenNum(INCOME, D(1.2, inst)); setBar(st, D(1.2, inst)); return }
-    const dur = D(i === 4 ? 1.6 : 0.9, inst)
+    const isDiv = !!st.dial && !STEPS[prev]?.dial // the ÷ step: first step with the dial out
+    const dur = D(isDiv ? 1.6 : 0.9, inst)
     // the gray ring turns by the change in the main number; the markers ride along once they're out
     const dNum = st.num - cur.num, dSpend = (st.spend ?? 0) - cur.spend
-    spin(gRing, -grayTicks(dNum) * GRAY_PITCH, dur, cur.dialOn && !!st.dial && prev !== 3)
+    spin(gRing, -grayTicks(dNum) * GRAY_PITCH, dur, cur.dialOn && !!st.dial && !isDiv)
     // the orange ring turns one tick per dollar of each purchase (max 40)
     if (dSpend > 0 && dur) {
       const deg = Math.min(40, Math.round(dSpend)) * ORANGE_PITCH
       track(animate(deg, 0, { ...TURN, duration: dur * 0.9, onUpdate: v => { ring.rot = v; paintOrange() } }))
     }
-    tweenNum(st.num, dur, i === 4 && dur ? dur * 0.05 : 0)
+    tweenNum(st.num, dur, isDiv && dur ? dur * 0.05 : 0)
     setChip(st.chip, dur ? 0.7 / speed : 0)
     setLbl(st.label, dur ? 0.7 / speed : 0)
     setBar(st, dur)
-    if (st.dial) setDial(true, st.num, dur, !!dur && prev === 3)
+    // once the number lands: swap the caption, and fade in the green segment if this step brings it
+    if (st.land) {
+      const { chip: c, green = st.green } = st.land
+      const landNow = () => { setChip(c, dur ? 0.7 / speed : 0); if (green !== st.green) setBar({ ...st, green }, dur ? 0.9 / speed : 0) }
+      if (!dur) landNow()
+      else { const id = runId; setTimeout(() => { if (id === runId && cur.idx === i) landNow() }, dur * 1000 * 0.9) }
+    }
+    if (st.dial) setDial(true, st.num, dur, !!dur && isDiv)
     else if (cur.dialOn || inst) setDial(false, st.num, dur, false)
     setSpend(st.spend ?? 0, st.rows ?? 0, dur)
   }
@@ -235,7 +243,7 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
     reset()
     try {
       await wait(400, id)
-      for (let i = 0; i < STEPS.length; i++) { go(i); await wait(i === 0 ? 2000 : i === 4 ? 2800 : 1900, id) }
+      for (let i = 0; i < STEPS.length; i++) { go(i); await wait(i === 0 ? 2000 : STEPS[i].land ? 2800 : 1900, id) }
       await wait(2200, id)
       play()
     } catch { /* cancelled */ }

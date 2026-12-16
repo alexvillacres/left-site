@@ -21,6 +21,8 @@ export type Step = {
   dial?: boolean
   spend?: number
   rows?: number
+  // what changes once the number has landed: a new caption, and (optionally) the green segment
+  land?: { chip: [ChipKind, string]; green?: boolean }
 }
 
 export const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
@@ -31,13 +33,14 @@ export const STEPS: Step[] = [
   // chip: the quiet gray line under the number, saying what was just applied
   { name: 'Income', num: INCOME, chip: null, label: 'income', bar: [0, 0], green: false },
   { name: 'Expenses', num: INCOME - EXPENSES, chip: ['exp', `-${fmt(EXPENSES)}`], label: 'expenses', bar: [EXPENSES, 0], green: false },
-  { name: 'Savings', num: INCOME - EXPENSES - SAVINGS, chip: ['sav', `-${fmt(SAVINGS)}`], label: 'savings', bar: [EXPENSES, SAVINGS], green: false },
-  { name: 'Spendable', num: INCOME - EXPENSES - SAVINGS, chip: ['spd', `÷ ${DAYS} days`], label: 'spendable', bar: [EXPENSES, SAVINGS], green: true },
-  { name: `÷ ${DAYS}`, num: DAILY, chip: ['div', 'per day'], label: 'left per day', bar: [EXPENSES, SAVINGS], green: true, dial: true, spend: 0 },
+  // Savings and Spendable are one step: -$500 counts down, then the caption becomes "spendable this month"
+  // while the green segment and its pill fade in.
+  { name: 'Savings', num: INCOME - EXPENSES - SAVINGS, chip: ['sav', `-${fmt(SAVINGS)}`], label: 'spendable', bar: [EXPENSES, SAVINGS], green: false, land: { chip: ['spd', 'spendable this month'], green: true } },
+  { name: `÷ ${DAYS}`, num: DAILY, chip: ['div', `÷ ${DAYS} days`], label: 'left today', bar: [EXPENSES, SAVINGS], green: true, dial: true, spend: 0, land: { chip: ['spt', 'left today'] } },
   ...PURCHASES.map((p, i): Step => ({
     name: ['Cortado', "Trader Joe's"][i] ?? p.name,
     num: DAILY - spent(i + 1),
-    chip: ['spt', `-${fmt(p.amount)}`],
+    chip: ['spt', 'left today'], // static during purchases; the pill above the needle names the purchase
     label: 'left today',
     bar: [EXPENSES, SAVINGS],
     green: true,
