@@ -28,12 +28,12 @@
 .hero-bar path.exp.orange { stroke: var(--cat-exp); }
 .hero-bar path.sav { stroke: var(--cat-sav); }
 
-/* category pills under the meter; each slides open from zero width so the row stays centred */
-.hero-cats { left: 0; right: 0; top: 989px; display: flex; justify-content: center; }
-.cat { display: grid; grid-template-columns: 0fr; opacity: 0; transition-property: grid-template-columns, opacity, padding; transition-timing-function: cubic-bezier(.77, 0, .175, 1); }
-.cat + .cat.on { padding-left: 12px; }
-.cat.on { grid-template-columns: 1fr; opacity: 1; }
-.cat b { overflow: hidden; min-width: 0; white-space: nowrap; padding: 4px 8px; border-radius: 8px; font-size: 14px; font-weight: 500; line-height: 1.05; }
+/* category pills under the meter (shown/faded by engine.ts setCats) */
+.hero-cats { left: 0; right: 0; top: 989px; display: flex; justify-content: center; gap: 12px; }
+.cat { display: none; opacity: 0; }
+.cat.on { display: block; }
+.cat b { display: block; white-space: nowrap; padding: 4px 8px; border-radius: 8px; font-size: 14px; font-weight: 500; line-height: 1.05; }
+.cat-inc b { background: #ececec; color: #8e8e93; }
 .cat-exp b { background: var(--cat-exp-bg); color: var(--cat-exp); }
 .cat-sav b { background: var(--cat-sav-bg); color: var(--cat-sav); }
 .cat-spd b { background: var(--cat-spd-bg); color: var(--cat-spd); }

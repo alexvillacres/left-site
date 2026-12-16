@@ -17,7 +17,7 @@ const GRAY_PITCH = (18 / (1457.808 / 2)) * (180 / Math.PI)
 const ORANGE_PITCH = (10 / (1534 / 2)) * (180 / Math.PI)
 // How many gray ticks a change of `delta` dollars turns the dial: log-scaled so -$3 is a nudge and -$1,800 isn't a blur.
 const grayTicks = (delta: number) => Math.sign(delta) * Math.min(12, Math.round(3 * Math.log10(1 + Math.abs(delta))))
-const SPRING = { type: 'spring', bounce: 0.35 } as const
+const TURN = { ease: EASE } // ring turns: the same ease-in-out as everything else, no overshoot
 
 // Digits use DM Sans's tabular figures; the comma keeps its normal narrow width (see .pn in hero.css).
 function setMoney(el: HTMLElement, text: string) {
@@ -35,7 +35,7 @@ type Anim = { stop: () => void; then: (f: () => void) => Promise<unknown> }
 export function createHero(root: HTMLElement, onStep: (i: number) => void) {
   const q = <T extends Element = HTMLElement>(k: string) => root.querySelector(`[data-h="${k}"]`) as unknown as T
   const num = q('num'), chip = q('chip'), lbl = q('lbl'), pill = q('pill')
-  const cats = [q('catE'), q('catS'), q('catR')]
+  const cats = [q('catI'), q('catE'), q('catS'), q('catR')]
   const sE = q<SVGPathElement>('sE'), sS = q<SVGPathElement>('sS'), sR = q<SVGPathElement>('sR')
   // each meter segment is a stretch [l, l + w] of the arc, drawn as a round-capped dash
   const segs = new Map([sE, sS, sR].map(el => [el, { l: 0, w: 0 }]))
@@ -103,6 +103,27 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
     })
   }
 
+  // Category pills under the meter. New pills just fade in; a leaving pill fades out where it stands;
+  // pills that stay glide to their new spot as the row re-centres.
+  function setCats(want: boolean[], dur: number) {
+    const before = new Map(cats.map(el => [el, el.offsetLeft]))
+    const was = cats.map(el => el.classList.contains('on'))
+    cats.forEach((el, i) => {
+      if (want[i] === was[i]) return
+      if (want[i]) { el.classList.add('on'); el.style.position = ''; return }
+      if (!dur) { el.classList.remove('on'); el.style.position = ''; return }
+      // pull the leaving pill out of the row (so the others can re-centre) and fade it where it was
+      Object.assign(el.style, { position: 'absolute', left: `${before.get(el)}px`, top: '0' })
+      track(animate(el, { opacity: 0 }, { duration: dur * 0.4, ease: EASE })).then(() => { if (el.style.position === 'absolute') { el.classList.remove('on'); el.style.position = '' } })
+    })
+    cats.forEach((el, i) => {
+      if (!want[i]) { if (!dur) animate(el, { opacity: 0, x: 0 }, { duration: 0 }); return }
+      if (!dur) { animate(el, { opacity: 1, x: 0 }, { duration: 0 }); return }
+      if (!was[i]) track(animate(el, { opacity: [0, 1], x: 0 }, { duration: dur * 0.6, delay: dur * 0.25, ease: EASE }))
+      else { const dx = before.get(el)! - el.offsetLeft; if (dx) track(animate(el, { x: [dx, 0] }, { duration: dur * 0.8, ease: EASE })) }
+    })
+  }
+
   function setBar(st: Step, dur: number) {
     const [e, s] = st.bar
     const n = 1 + +(e > 0) + +(s > 0), avail = W - G * (n - 1)
@@ -112,11 +133,7 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
     sR.style.transition = `stroke ${dur}s cubic-bezier(${EASE.join(',')})`
     sR.style.stroke = st.green ? GREEN : TRACK
     // the category pills under the meter appear as each part is set aside
-    const shown = [e > 0, s > 0, st.green]
-    shown.forEach((on, i) => {
-      cats[i].style.transitionDuration = dur ? `${dur * 0.8}s` : '0s'
-      cats[i].classList.toggle('on', on)
-    })
+    setCats([e === 0, e > 0, s > 0, st.green], dur)
     const to: [SVGPathElement, number, number][] = [[sE, 0, we], [sS, ls, ws], [sR, lr, W - lr]]
     const from = to.map(([el]) => ({ ...segs.get(el)! }))
     const step = (t: number) => to.forEach(([el, l, w], i) => drawSeg(el, from[i].l + (l - from[i].l) * t, from[i].w + (w - from[i].w) * t))
@@ -175,9 +192,9 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
   // A drop in value starts it clockwise, so it visibly turns back towards the left.
   function spin(ring: SVGGElement, deg: number, dur: number, withMarkers: boolean) {
     if (!dur || !deg) return
-    const visualDuration = dur * 0.9
-    track(animate(deg, 0, { ...SPRING, visualDuration, onUpdate: v => ring.setAttribute('transform', `rotate(${v} ${CX} ${CY})`) }))
-    if (withMarkers) dials.forEach((d, i) => track(animate(d, { rotate: [STEP_DEG * (i + 1) + deg, STEP_DEG * (i + 1)] }, { ...SPRING, visualDuration })))
+    const duration = dur * 0.9
+    track(animate(deg, 0, { ...TURN, duration, onUpdate: v => ring.setAttribute('transform', `rotate(${v} ${CX} ${CY})`) }))
+    if (withMarkers) dials.forEach((d, i) => track(animate(d, { rotate: [STEP_DEG * (i + 1) + deg, STEP_DEG * (i + 1)] }, { ...TURN, duration })))
   }
 
   function go(i: number, inst?: boolean) {
@@ -191,7 +208,7 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
     // the orange ring turns one tick per dollar of each purchase (max 40)
     if (dSpend > 0 && dur) {
       const deg = Math.min(40, Math.round(dSpend)) * ORANGE_PITCH
-      track(animate(deg, 0, { ...SPRING, visualDuration: dur * 0.9, onUpdate: v => { ring.rot = v; paintOrange() } }))
+      track(animate(deg, 0, { ...TURN, duration: dur * 0.9, onUpdate: v => { ring.rot = v; paintOrange() } }))
     }
     tweenNum(st.num, dur, i === 4 && dur ? dur * 0.05 : 0)
     setChip(st.chip, dur ? 0.7 / speed : 0)

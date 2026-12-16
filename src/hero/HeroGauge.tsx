@@ -108,6 +108,7 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
             <path d={BAR_PATH} data-h="sS" className="sav" />
           </svg>
           <div className="hero-cats">
+            <span className="cat cat-inc" data-h="catI"><b>Income</b></span>
             <span className="cat cat-exp" data-h="catE"><b>Expenses</b></span>
             <span className="cat cat-sav" data-h="catS"><b>Savings</b></span>
             <span className="cat cat-spd" data-h="catR"><b>Spendable</b></span>
