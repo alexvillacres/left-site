@@ -29,12 +29,14 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
   const [slow, setSlow] = useState(false)
   const [expOrange, setExpOrange] = useState(false)
 
-  // scale the 1440x1024 design frame to the container width
+  // scale the 1440x1024 design frame to fit inside the viewport-sized container: centred across, pinned to the bottom
   useLayoutEffect(() => {
     const el = wrap.current!
     const ro = new ResizeObserver(() => {
-      const s = el.clientWidth / FRAME_W
-      frame.current!.style.transform = `scale(${s})`
+      const w = el.clientWidth, h = el.clientHeight
+      const s = Math.min(w / FRAME_W, h / FRAME_H)
+      const x = (w - FRAME_W * s) / 2, y = h - FRAME_H * s // pin to the bottom so the dial meets the edge
+      frame.current!.style.transform = `translate(${x}px, ${y}px) scale(${s})`
     })
     ro.observe(el)
     return () => ro.disconnect()
