@@ -62,14 +62,18 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
   const wait = (ms: number, id: number) =>
     new Promise(r => setTimeout(r, ms / speed)).then(() => { if (id !== runId) throw new Error('cancelled') })
 
-  function arc(spend: number) {
-    const half = Math.min(85, (spend / DAILY) * 270)
+  // The orange ring shows through a fixed window around the needle (Figma: about ±24°), fading to its edges.
+  // Spinning moves the dashes under that window; the window itself never grows, shrinks or moves.
+  const O_HALF = 24
+  const ring = { k: 0, rot: 0 } // k: how much the window is shown (0..1); rot: the dashes' rotation in degrees
+  function paintOrange() {
+    oRing.setAttribute('transform', `rotate(${ring.rot} ${CX} ${CY})`)
     for (const l of oTicks) {
-      const a = Math.abs(+l.dataset.a!)
-      const o = half <= 0 ? 0 : Math.max(0, 1 - a / half)
-      l.setAttribute('opacity', (o ** 0.8).toFixed(3))
+      const a = Math.abs(+l.dataset.a! + ring.rot)
+      l.setAttribute('opacity', (ring.k * Math.max(0, 1 - a / O_HALF) ** 0.8).toFixed(3))
     }
   }
+
 
   function tweenNum(to: number, dur: number, delay = 0) {
     const from = cur.num; cur.num = to
@@ -138,16 +142,16 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
     cur.dialOn = on
   }
 
-  // the pill above the needle shows the latest purchase; the orange arc shows everything spent today
+  // the pill above the needle shows the latest purchase
   function setSpend(sp: number, nRows: number, dur: number) {
     const from = cur.spend, on = sp > 0, last = Math.max(0, sp - from) || (on ? cur.last : 0), lastFrom = cur.last
     cur.spend = sp; cur.last = last
     if (!dur) {
-      arc(sp); setMoney(pill, '-' + fmt(last))
+      ring.k = on ? 1 : 0; paintOrange(); setMoney(pill, '-' + fmt(last))
       animate(pill, { opacity: on ? 1 : 0, y: 0 }, { duration: 0 })
       needle.setAttribute('opacity', on ? '1' : '0')
     } else {
-      track(animate(from, sp, { duration: dur, ease: EASE, onUpdate: arc }))
+      if (on !== from > 0) track(animate(ring.k, on ? 1 : 0, { duration: dur * 0.6, ease: EASE, onUpdate: v => { ring.k = v; paintOrange() } }))
       track(animate(lastFrom, last, { duration: dur, ease: EASE, onUpdate: v => setMoney(pill, '-' + fmt(v)) }))
       if (on && !from) {
         track(animate(pill, { opacity: 1, y: [6, 0] }, { duration: dur * 0.6, ease: EASE }))
@@ -185,7 +189,10 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
     const dNum = st.num - cur.num, dSpend = (st.spend ?? 0) - cur.spend
     spin(gRing, -grayTicks(dNum) * GRAY_PITCH, dur, cur.dialOn && !!st.dial && prev !== 3)
     // the orange ring turns one tick per dollar of each purchase (max 40)
-    if (dSpend > 0) spin(oRing, Math.min(40, Math.round(dSpend)) * ORANGE_PITCH, dur, false)
+    if (dSpend > 0 && dur) {
+      const deg = Math.min(40, Math.round(dSpend)) * ORANGE_PITCH
+      track(animate(deg, 0, { ...SPRING, visualDuration: dur * 0.9, onUpdate: v => { ring.rot = v; paintOrange() } }))
+    }
     tweenNum(st.num, dur, i === 4 && dur ? dur * 0.05 : 0)
     setChip(st.chip, dur ? 0.7 / speed : 0)
     setLbl(st.label, dur ? 0.7 / speed : 0)
@@ -197,7 +204,7 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
 
   function reset() {
     stopAll()
-    gRing.removeAttribute('transform'); oRing.removeAttribute('transform')
+    gRing.removeAttribute('transform'); ring.rot = 0
     Object.assign(cur, { idx: -1, num: 0, chip: 'x', lbl: '' })
     setMoney(num, '$0')
     setChip(null, 0); setLbl('income', 0); setDial(false, 0, 0, false); setSpend(0, 0, 0)
@@ -223,7 +230,7 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
     go(i)
   }
 
-  arc(0)
+  paintOrange()
   return {
     play, jump,
     next: () => jump(Math.min(STEPS.length - 1, cur.idx + 1)),
