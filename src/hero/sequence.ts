@@ -35,8 +35,8 @@ const spent = (n: number) => PURCHASES.slice(0, n).reduce((s, p) => s + p.amount
 
 export const STEPS: Step[] = [
   // chip: the quiet gray line under the number, saying what was just applied
-  // Income: its 1.2s count-up, then a 0.5s beat before Expenses
-  { name: 'Income', hold: 1700, help: 'Start with what you earn this month', num: INCOME, chip: null, label: 'income', bar: [0, 0], green: false },
+  // Income: its 1.2s count-up, then a 0.8s beat before Expenses
+  { name: 'Income', hold: 2000, help: 'Start with what you earn this month', num: INCOME, chip: null, label: 'income', bar: [0, 0], green: false },
   { name: 'Expenses', hold: 3800, help: 'Take out rent and bills', num: INCOME - EXPENSES, chip: ['exp', `-${fmt(EXPENSES)}`], label: 'expenses', bar: [EXPENSES, 0], green: false },
   // Savings and Spendable are one step: -$500 counts down, then the caption becomes "spendable this month"
   // while the green segment and its pill fade in.
