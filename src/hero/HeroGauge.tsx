@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { BAR_PATH, createHero, CX, CY, type Hero } from './engine'
-import { PURCHASES, STEPS } from './sequence'
+import { PURCHASES, TABS } from './sequence'
 import logo from '../assets/left-logo.svg'
 import './hero.css'
 
@@ -68,7 +68,8 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
 
   // Clicking a step shows it and stops autoplay there.
   const pick = (i: number) => hero.current?.jump(i)
-  const current = STEPS[Math.max(0, step)]
+  const tab = Math.max(0, TABS.findIndex(t => step >= t.first && step <= t.last))
+  const current = TABS[tab]
 
   return (
     <div className="hero-wrap">
@@ -124,10 +125,10 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
         {/* The guide: step tabs with the active step's line beside them on wide screens, dots under the dial on phones. */}
         <nav className="hero-guide" aria-label="How Left works">
           <ol>
-            {STEPS.map((s, i) => (
-              <li key={s.name} className={i === step ? 'on' : ''}>
-                <button aria-current={i === step ? 'step' : undefined} onClick={() => pick(i)}>{s.name}</button>
-                <p>{s.help}</p>
+            {TABS.map((t, i) => (
+              <li key={t.name} className={i === tab ? 'on' : ''}>
+                <button aria-current={i === tab ? 'step' : undefined} onClick={() => pick(t.first)}>{t.name}</button>
+                <p>{t.help}</p>
               </li>
             ))}
           </ol>
@@ -136,11 +137,11 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
 
       <div className="hero-dots">
         <div className="dots" role="group" aria-label="Steps">
-          {STEPS.map((s, i) => (
-            <button key={s.name} aria-label={s.name} aria-current={i === step ? 'step' : undefined} className={i < step ? 'done' : ''} onClick={() => pick(i)} />
+          {TABS.map((t, i) => (
+            <button key={t.name} aria-label={t.name} aria-current={i === tab ? 'step' : undefined} className={i < tab ? 'done' : ''} onClick={() => pick(t.first)} />
           ))}
         </div>
-        <p key={current.help}><b>{current.name}</b> {current.help}</p>
+        <p key={current.name}><b>{current.name}</b> {current.help}</p>
       </div>
 
       {controls && (

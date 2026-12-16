@@ -61,16 +61,16 @@
 .hero-ctl button[aria-pressed="true"] { background: #111; color: #fff; }
 .hero-ctl button:focus-visible { outline: 2px solid var(--left-orange); outline-offset: 1px; }
 
-/* Guide, wide screens: a small floating card of step tabs in the empty top-left of the dial stage (above the ring).
-   The active tab is filled; its helper line sits beside the card. */
-.hero-guide { position: absolute; left: max(32px, calc(50% - 680px)); top: 24px; z-index: 2; }
-.hero-guide ol { list-style: none; margin: 0; padding: 4px; display: flex; flex-direction: column; gap: 2px; border-radius: 12px; background: rgba(255,255,255,.92); box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 4px 16px rgba(0,0,0,.06); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+/* Guide, wide screens (Figma "Animation - Sidebar"): a light card of text tabs in the empty top-left of the dial stage.
+   Tabs 30%, hover 70%, active 100% on #f0f0f0; the active tab's helper line sits beside the card. */
+.hero-guide { position: absolute; left: max(24px, calc(50% - 696px)); top: 60px; z-index: 2; }
+.hero-guide ol { list-style: none; margin: 0; padding: 4px; width: 128px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; border-radius: 8px; background: #fafafa; }
 .hero-guide li { position: relative; }
-.hero-guide button { display: block; width: 100%; height: 26px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 12px; color: #333; text-align: left; white-space: nowrap; cursor: pointer; transition: background .2s, color .2s; }
-.hero-guide button:hover { background: #f1f1f1; }
-.hero-guide li.on button { background: #111; color: #fff; }
+.hero-guide button { display: block; width: 100%; padding: 6px 10px; border: 0; border-radius: 4px; background: none; font: inherit; font-size: 13px; font-weight: 500; line-height: 20px; letter-spacing: -0.01em; color: rgba(2,2,2,.3); text-align: left; white-space: nowrap; cursor: pointer; transition: background .2s, color .2s; }
+.hero-guide button:hover { color: rgba(2,2,2,.7); }
+.hero-guide li.on button { background: #f0f0f0; color: #020202; }
 .hero-guide button:focus-visible { outline: 2px solid var(--left-orange); outline-offset: 1px; }
-.hero-guide p { position: absolute; left: calc(100% + 16px); top: 50%; transform: translateY(-50%); width: 220px; margin: 0; font-size: 13px; line-height: 18px; color: rgba(2,2,2,.5); opacity: 0; pointer-events: none; transition: opacity .3s; }
+.hero-guide p { position: absolute; left: calc(100% + 20px); top: 50%; transform: translateY(-50%); width: 240px; margin: 0; font-size: 13px; line-height: 1.4; color: rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity .3s; }
 .hero-guide li.on p { opacity: 1; }
 
 /* Guide, phones and narrow windows: dots and the current line under the dial. */
