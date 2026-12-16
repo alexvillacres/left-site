@@ -49,3 +49,5 @@
 .hero-steps { display: flex; gap: 2px; background: #fff; border-radius: 22px; padding: 2px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .hero-steps button { box-shadow: none; height: 36px; padding: 0 11px; }
 
+/* the thousands comma keeps its proportional width; only digits are tabular */
+.pn { font-variant-numeric: proportional-nums; }
