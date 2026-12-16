@@ -1,4 +1,7 @@
-:root { color-scheme: light; font: 16px/1.4 "DM Sans", system-ui, sans-serif; color: #111; background: #fff; -webkit-font-smoothing: antialiased; }
+/* DM Sans v4.004 variable (opsz + wght) from github.com/googlefonts/dm-fonts, subset to Latin.
+   Self-hosted because the Google Fonts build ships without tabular figures (tnum). OFL: public/fonts/DMSans-OFL.txt */
+@font-face { font-family: "DM Sans"; src: url("/fonts/DMSans-Variable.woff2") format("woff2"); font-weight: 100 1000; font-style: normal; font-display: swap; }
+:root { color-scheme: light; font: 16px/1.4 "DM Sans", system-ui, sans-serif; letter-spacing: 0; color: #111; background: #fff; -webkit-font-smoothing: antialiased; }
 * { box-sizing: border-box; }
 html, body { height: 100%; overflow: hidden; }
 body { margin: 0; }

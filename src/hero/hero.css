@@ -5,7 +5,7 @@
 
 .hero-head { flex: none; display: flex; flex-direction: column; align-items: center; padding: 32px 16px 0; text-align: center; }
 .hero-logo { display: block; }
-.hero-h1 { margin: clamp(24px, 11.4dvh, 117px) 0 0; font-weight: 500; font-size: 29px; line-height: 1.2; letter-spacing: -.01em; }
+.hero-h1 { margin: clamp(24px, 11.4dvh, 117px) 0 0; font-weight: 500; font-size: 29px; line-height: 1.2; }
 .hero-sub { margin: 9px 0 0; max-width: 335px; font-size: 13.5px; line-height: 1.3; color: #6d6d6d; }
 
 /* The dial part of the 1440x1024 Figma frame (y >= 369), scaled down only when the stage is too short or narrow. */
@@ -33,7 +33,7 @@
 .hero-dl { left: 720px; top: 1349px; width: 0; height: 0; opacity: 0; }
 .hero-dl > span { position: absolute; left: 0; bottom: 634.93px; transform: translate(-50%, 50%); line-height: 1; font-size: 22px; font-weight: 500; color: #cdcdcd; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .hero-dl.hero-num { opacity: 1; }
-.hero-num > span { font-size: 34px; color: #111; letter-spacing: -.01em; }
+.hero-num > span { font-size: 34px; color: #111; }
 
 .hero-tx { left: 552px; top: 369px; width: 337px; }
 .hero-row { display: flex; align-items: center; gap: 12px; height: 51px; padding: 0 18px 0 9px; margin-bottom: 7px; border-radius: 26px; background: #f1f1f1; font-size: 14px; opacity: 0; }
@@ -49,5 +49,3 @@
 .hero-steps { display: flex; gap: 2px; background: #fff; border-radius: 22px; padding: 2px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .hero-steps button { box-shadow: none; height: 36px; padding: 0 11px; }
 
-/* fixed-width digit cells (digits.ts) stand in for tabular figures, which DM Sans lacks */
-.tn-d { display: inline-block; width: .68em; text-align: center; } /* DM Sans’s widest figure, 0, is .675em */
