@@ -37,6 +37,7 @@ export function HeroGauge() {
   const frame = useRef<HTMLDivElement>(null)
   const hero = useRef<Hero>(null)
   const [step, setStep] = useState(-1)
+  const [playing, setPlaying] = useState(true)
 
   // Fit the dial stage into the space under the heading, never above 1:1, pinned to the bottom.
   // When space is short, crop the empty strip under the bar before shrinking anything.
@@ -56,20 +57,39 @@ export function HeroGauge() {
   }, [])
 
   useEffect(() => {
-    const h = createHero(frame.current!, i => setStep(i))
+    const h = createHero(frame.current!, i => setStep(i), setPlaying)
     hero.current = h
     h.play()
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLElement && e.target.closest('input, textarea')) return
+      if (e.target instanceof HTMLElement && e.target.closest('input, textarea, [contenteditable]')) return
+      if (e.metaKey || e.ctrlKey || e.altKey) return
       if (e.key === 'ArrowRight') h.next()
       if (e.key === 'ArrowLeft') h.prev()
+      if (e.key === ' ') {
+        // Space always plays/pauses, even with a tab or link focused (instead of clicking it).
+        e.preventDefault()
+        if (!e.repeat) h.toggle()
+      }
     }
+    // A focused button clicks itself when space is released; the space already went to play/pause.
+    const onKeyUp = (e: KeyboardEvent) => { if (e.key === ' ' && e.target instanceof HTMLElement && e.target.closest('button, a')) e.preventDefault() }
     addEventListener('keydown', onKey)
-    return () => { h.destroy(); removeEventListener('keydown', onKey) }
+    addEventListener('keyup', onKeyUp)
+    return () => { h.destroy(); removeEventListener('keydown', onKey); removeEventListener('keyup', onKeyUp) }
   }, [])
 
-  // Clicking a step shows it and stops autoplay there.
+  // Clicking a step shows it and stops autoplay there; play carries on from it.
   const pick = (i: number) => hero.current?.jump(i)
+  const playBtn = (
+    <button className="hero-play" aria-label={playing ? 'Pause animation (Space)' : 'Play animation (Space)'} title={playing ? 'Pause (Space)' : 'Play (Space)'}
+      onClick={() => hero.current?.toggle()}>
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+        {playing
+          ? <><rect x="2" y="1.5" width="2.75" height="9" rx="0.75" /><rect x="7.25" y="1.5" width="2.75" height="9" rx="0.75" /></>
+          : <path d="M3 2.1v7.8a.8.8 0 0 0 1.2.7l6.3-3.9a.8.8 0 0 0 0-1.4L4.2 1.4A.8.8 0 0 0 3 2.1Z" />}
+      </svg>
+    </button>
+  )
   const tab = Math.max(0, TABS.findIndex(t => step >= t.first && step <= t.last))
   const current = TABS[tab]
   const hl = useRef<HTMLDivElement>(null)
@@ -148,6 +168,7 @@ export function HeroGauge() {
             <ol>{TABS.map(t => <li key={t.name}><span>{t.name}</span></li>)}</ol>
           </div>
         </nav>
+        <div className="hero-play-wide">{playBtn}</div>
       </div>
 
       <div className="hero-dots">
@@ -157,6 +178,7 @@ export function HeroGauge() {
           ))}
         </div>
         <p key={current.name}><b>{current.name}</b> {current.help}</p>
+        <div className="hero-play-narrow">{playBtn}</div>
       </div>
 
     </div>

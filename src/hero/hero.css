@@ -75,17 +75,28 @@
 /* Guide, phones and narrow windows: dots and the current line under the dial. */
 .hero-dots { display: none; flex: none; padding: var(--space-2) var(--space-5) max(var(--space-5), env(safe-area-inset-bottom)); text-align: center; }
 .hero-dots .dots { display: flex; justify-content: center; gap: var(--space-1); }
-.hero-dots button { position: relative; width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
-.hero-dots button::after { content: ''; position: absolute; inset: 9px; border-radius: 3px; background: var(--gray-200); transition: background var(--dur), inset var(--dur); }
-.hero-dots button.done::after { background: var(--ink-40); }
-.hero-dots button[aria-current="step"]::after { background: var(--ink); inset: 9px 3px; }
-.hero-dots button:focus-visible { outline: var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-sm); }
+.hero-dots .dots button { position: relative; width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
+.hero-dots .dots button::after { content: ''; position: absolute; inset: 9px; border-radius: 3px; background: var(--gray-200); transition: background var(--dur), inset var(--dur); }
+.hero-dots .dots button.done::after { background: var(--ink-40); }
+.hero-dots .dots button[aria-current="step"]::after { background: var(--ink); inset: 9px 3px; }
+.hero-dots .dots button:focus-visible { outline: var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-sm); }
 .hero-dots p { margin: var(--space-1) auto 0; max-width: 320px; min-height: 36px; font-size: var(--text-sm); line-height: 18px; color: var(--ink-50); animation: hero-in var(--dur-slow) var(--ease) both; }
 .hero-dots p b { font-weight: var(--weight-medium); color: var(--ink); }
 @keyframes hero-in { from { opacity: 0; transform: translateY(4px); } }
+/* Play / pause, bottom right (Space toggles it too). On phones it sits at the end of the dots row. */
+.hero-play-wide { position: absolute; right: var(--page-edge); bottom: var(--page-edge); z-index: 2; }
+.hero-play-narrow { display: none; }
+.hero-dots { position: relative; }
+.hero-play-narrow { position: absolute; right: var(--space-5); top: var(--space-1); }
+.hero-play { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--radius-full); background: var(--gray-100); color: var(--ink-70); cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast); }
+.hero-play:hover { background: var(--gray-200); color: var(--ink); }
+.hero-play:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+
 @media (max-width: 1023px) {
   .hero-guide { display: none; }
   .hero-dots { display: block; }
+  .hero-play-wide { display: none; }
+  .hero-play-narrow { display: block; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-dots p { animation: none; }

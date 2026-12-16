@@ -30,10 +30,11 @@ function setMoney(el: HTMLElement, text: string) {
   }))
 }
 
-type Anim = { stop: () => void; then: (f: () => void) => Promise<unknown> }
+type Anim = { stop: () => void; pause: () => void; play: () => void; state: string; then: (f: () => void) => Promise<unknown> }
 
-// onStep(i, dwell): step i started; dwell is how long autoplay will stay on it (ms), or 0 when it won't move on by itself
-export function createHero(root: HTMLElement, onStep: (i: number, dwell: number) => void) {
+// onStep(i, dwell): step i started; dwell is how long autoplay will stay on it (ms), or 0 when it won't move on by itself.
+// onPlaying(on): autoplay started or stopped (paused, or a step was picked).
+export function createHero(root: HTMLElement, onStep: (i: number, dwell: number) => void, onPlaying: (on: boolean) => void = () => {}) {
   const q = <T extends Element = HTMLElement>(k: string) => root.querySelector(`[data-h="${k}"]`) as unknown as T
   const num = q('num'), chip = q('chip'), lbl = q('lbl'), pill = q('pill')
   const cats = [q('catI'), q('catE'), q('catS'), q('catR')]
@@ -58,10 +59,18 @@ export function createHero(root: HTMLElement, onStep: (i: number, dwell: number)
   const cur = { idx: -1, num: 0, spend: 0, last: 0, dial: [0, 0, 0], dialOn: false, rows: 0, chip: '', lbl: '' }
   let speed = 1, expOrange = true, runId = 0, live: Anim[] = [], dwell = 0
   const track = (a: Anim) => (live.push(a), a)
-  const stopAll = () => { live.forEach(a => { try { a.stop() } catch { /* done */ } }); live = [] }
+  const stopAll = () => { live.forEach(a => { try { a.stop() } catch { /* done */ } }); live = []; timers.clear() }
   const D = (s: number, inst?: boolean) => (inst || reduced ? 0 : s / speed)
+
+  // Timers that freeze while paused: `left` ms remain once the timer is (re)armed.
+  type Timer = { left: number; t0: number; h: number; fn: () => void }
+  const timers = new Set<Timer>()
+  let playing = false, paused = false
+  const arm = (t: Timer) => { t.t0 = performance.now(); t.h = window.setTimeout(() => { timers.delete(t); t.fn() }, t.left) }
+  const after = (ms: number, fn: () => void) => { const t = { left: ms, t0: 0, h: 0, fn }; timers.add(t); if (!paused) arm(t) }
   const wait = (ms: number, id: number) =>
-    new Promise(r => setTimeout(r, ms / speed)).then(() => { if (id !== runId) throw new Error('cancelled') })
+    new Promise<void>(r => after(ms / speed, r)).then(() => { if (id !== runId) throw new Error('cancelled') })
+  const setPlaying = (on: boolean) => { if (on !== playing) { playing = on; onPlaying(on) } }
 
   // The orange ring shows through a fixed window around the needle (Figma: about ±24°), fading to its edges.
   // Spinning moves the dashes under that window; the window itself never grows, shrinks or moves.
@@ -239,7 +248,7 @@ export function createHero(root: HTMLElement, onStep: (i: number, dwell: number)
       const { chip: c, green = st.green } = st.land
       const landNow = () => { setChip(c, dur ? 0.7 / speed : 0); if (green !== st.green) setBar({ ...st, green }, dur ? 0.9 / speed : 0) }
       if (!dur) landNow()
-      else { const id = runId; setTimeout(() => { if (id === runId && cur.idx === i) landNow() }, dur * 1000 * 0.9) }
+      else { const id = runId; after(dur * 1000 * 0.9, () => { if (id === runId && cur.idx === i) landNow() }) }
     }
     if (st.next) rollDay(st.num, dur)
     else if (st.dial) setDial(true, st.num, dur, !!dur && isDiv)
@@ -259,12 +268,15 @@ export function createHero(root: HTMLElement, onStep: (i: number, dwell: number)
     sR.style.stroke = TRACK
   }
 
-  async function play() {
+  // Autoplay from the top, or (from) carry on after the step that's showing: hold it, then move on.
+  async function play(from?: number) {
     const id = ++runId
-    reset()
+    unfreeze(); setPlaying(true)
+    let i = from ?? 0
     try {
-      await wait(400, id)
-      for (let i = 0; i < STEPS.length; i++) {
+      if (from == null) { reset(); await wait(400, id) }
+      else { await wait(STEPS[from].hold, id); i++ }
+      for (; i < STEPS.length; i++) {
         const ms = STEPS[i].hold
         dwell = ms; go(i); await wait(ms, id)
       }
@@ -273,14 +285,34 @@ export function createHero(root: HTMLElement, onStep: (i: number, dwell: number)
   }
 
   function jump(i: number) {
-    runId++; reset()
+    runId++; unfreeze(); setPlaying(false); reset()
     for (let k = 0; k < i; k++) go(k, true)
     go(i)
   }
 
+  // Pause freezes everything mid-motion (tweens and timers); resume picks up exactly where it stopped.
+  function freeze() {
+    if (paused) return
+    paused = true
+    live = live.filter(a => a.state !== 'finished')
+    live.forEach(a => { if (a.state === 'running') a.pause() })
+    timers.forEach(t => { clearTimeout(t.h); t.left -= performance.now() - t.t0 })
+  }
+  function unfreeze() {
+    if (!paused) return
+    paused = false
+    live.forEach(a => { if (a.state === 'paused') a.play() })
+    timers.forEach(arm)
+  }
+  function toggle() {
+    if (playing) { freeze(); setPlaying(false) }
+    else if (paused) { unfreeze(); setPlaying(true) } // resume the frozen autoplay
+    else play(cur.idx < 0 ? undefined : cur.idx)   // a picked step: carry on from it
+  }
+
   paintOrange()
   return {
-    play, jump,
+    play: () => play(), jump, toggle,
     next: () => jump(Math.min(STEPS.length - 1, cur.idx + 1)),
     prev: () => jump(Math.max(0, cur.idx - 1)),
     setSpeed: (s: number) => { speed = s },
