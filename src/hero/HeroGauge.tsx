@@ -78,7 +78,7 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
         <div className="hero-frame" ref={frame}>
           <svg className="hero-dial" viewBox={`0 0 ${FRAME_W} 1024`} aria-hidden="true">
             <circle cx={CX} cy={CY} r={690.8} fill="#f8f8f8" />
-            <g stroke="#e8e8e8" strokeWidth={2}>
+            <g data-h="gTicks" stroke="#e8e8e8" strokeWidth={2}>
               {GRAY.map(t => <line key={t.a} {...t} />)}
             </g>
             <g data-h="oTicks" stroke="var(--left-orange)" strokeWidth={2}>

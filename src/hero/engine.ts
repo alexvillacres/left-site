@@ -11,6 +11,14 @@ export const BAR_H = 10
 export const BAR_PATH = `M ${CX - BAR_R * Math.sin(BAR_A)} ${BAR_CY - BAR_R * Math.cos(BAR_A)} A ${BAR_R} ${BAR_R} 0 0 1 ${CX + BAR_R * Math.sin(BAR_A)} ${BAR_CY - BAR_R * Math.cos(BAR_A)}`
 const TRACK = '#e3e3e3', GREEN = '#a7c28a'
 
+// Tick pitch in degrees (dash + gap along each ring, from HeroGauge's ticks()). The rings spin by whole ticks,
+// so a ring that has settled looks exactly like it did before: the spin is free of drift and needs no wrapping.
+const GRAY_PITCH = (18 / (1457.808 / 2)) * (180 / Math.PI)
+const ORANGE_PITCH = (10 / (1534 / 2)) * (180 / Math.PI)
+// How many gray ticks a change of `delta` dollars turns the dial: log-scaled so -$3 is a nudge and -$1,800 isn't a blur.
+const grayTicks = (delta: number) => Math.sign(delta) * Math.min(12, Math.round(3 * Math.log10(1 + Math.abs(delta))))
+const SPRING = { type: 'spring', bounce: 0.35 } as const
+
 // Digits use DM Sans's tabular figures; the comma keeps its normal narrow width (see .pn in hero.css).
 function setMoney(el: HTMLElement, text: string) {
   if (el.dataset.v === text) return
@@ -43,6 +51,7 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
   const dials = [q('d1'), q('d2'), q('d3')]
   const rows = [...root.querySelectorAll<HTMLElement>('[data-h="row"]')]
   const oTicks = [...root.querySelectorAll<SVGLineElement>('[data-h="oTicks"] line')]
+  const gRing = q<SVGGElement>('gTicks'), oRing = q<SVGGElement>('oTicks')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 
   const cur = { idx: -1, num: 0, spend: 0, dial: [0, 0, 0], dialOn: false, rows: 0, chip: '', lbl: '' }
@@ -156,11 +165,25 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
     cur.rows = nRows
   }
 
+  // Spring a tick ring (and the next-day markers riding on it) from `deg` back to rest.
+  // A drop in value starts it clockwise, so it visibly turns back towards the left.
+  function spin(ring: SVGGElement, deg: number, dur: number, withMarkers: boolean) {
+    if (!dur || !deg) return
+    const visualDuration = dur * 0.9
+    track(animate(deg, 0, { ...SPRING, visualDuration, onUpdate: v => ring.setAttribute('transform', `rotate(${v} ${CX} ${CY})`) }))
+    if (withMarkers) dials.forEach((d, i) => track(animate(d, { rotate: [STEP_DEG * (i + 1) + deg, STEP_DEG * (i + 1)] }, { ...SPRING, visualDuration })))
+  }
+
   function go(i: number, inst?: boolean) {
     const st = STEPS[i], prev = cur.idx
     cur.idx = i; onStep(i)
-    if (i === 0) { tweenNum(INCOME, D(1.2, inst)); setBar(st, D(1.2, inst)); return }
+    if (i === 0) { spin(gRing, -grayTicks(INCOME - cur.num) * GRAY_PITCH, D(1.2, inst), false); tweenNum(INCOME, D(1.2, inst)); setBar(st, D(1.2, inst)); return }
     const dur = D(i === 4 ? 1.6 : 0.9, inst)
+    // the gray ring turns by the change in the main number; the markers ride along once they're out
+    const dNum = st.num - cur.num, dSpend = (st.spend ?? 0) - cur.spend
+    spin(gRing, -grayTicks(dNum) * GRAY_PITCH, dur, cur.dialOn && !!st.dial && prev !== 3)
+    // the orange ring turns one tick per dollar of each purchase
+    if (dSpend > 0) spin(oRing, Math.min(30, Math.round(dSpend)) * ORANGE_PITCH, dur, false)
     tweenNum(st.num, dur, i === 4 && dur ? dur * 0.05 : 0)
     setChip(st.chip, dur ? 0.7 / speed : 0)
     setLbl(st.label, dur ? 0.7 / speed : 0)
@@ -172,6 +195,7 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
 
   function reset() {
     stopAll()
+    gRing.removeAttribute('transform'); oRing.removeAttribute('transform')
     Object.assign(cur, { idx: -1, num: 0, chip: 'x', lbl: '' })
     setMoney(num, '$0')
     setChip(null, 0); setLbl('income', 0); setDial(false, 0, 0, false); setSpend(0, 0, 0)
