@@ -99,6 +99,7 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
           </div>
           <div className="hero-pill" data-h="pill">$0</div>
           {['d1', 'd2', 'd3'].map(k => <div className="hero-dl" data-h={k} key={k}><span /></div>)}
+          <div className="hero-dl" data-h="d0" style={{ opacity: 0 }}><span /></div>{/* Next day: today's marker sliding into the number */}
           <div className="hero-dl hero-num"><span data-h="num">$0</span></div>
           <div className="hero-chip" data-h="chip" />
           <div className="hero-lbl" data-h="lbl">income</div>

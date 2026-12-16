@@ -48,7 +48,7 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
     Object.assign(segs.get(el)!, { l, w })
   }
   const needle = q<SVGRectElement>('needle')
-  const dials = [q('d1'), q('d2'), q('d3')]
+  const dials = [q('d1'), q('d2'), q('d3')], ghost = q('d0')
   const rows = [...root.querySelectorAll<HTMLElement>('[data-h="row"]')]
   const oTicks = [...root.querySelectorAll<SVGLineElement>('[data-h="oTicks"] line')]
   const gRing = q<SVGGElement>('gTicks'), oRing = q<SVGGElement>('oTicks')
@@ -159,6 +159,25 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
     cur.dialOn = on
   }
 
+  // Next day: the gray ring and the markers turn one day to the left. Today's marker slides into the
+  // main number and fades as the number counts up to it; a new marker fades in at the far end.
+  function rollDay(base: number, dur: number) {
+    const ticks = Math.round(STEP_DEG / GRAY_PITCH), duration = dur * 0.9
+    dials.forEach((d, i) => {
+      const k = i + 1, val = base + DAILY * k
+      cur.dial[i] = val; setMoney(d.firstElementChild as HTMLElement, fmt(val))
+      if (!dur) { animate(d, { rotate: STEP_DEG * k, opacity: 1 }, { duration: 0 }); return }
+      track(animate(d, { rotate: [STEP_DEG * (k + 1), STEP_DEG * k] }, { ...TURN, duration }))
+      if (k === dials.length) track(animate(d, { opacity: [0, 1] }, { duration: dur * 0.5, delay: dur * 0.35, ease: EASE }))
+    })
+    cur.dialOn = true
+    if (!dur) return
+    track(animate(ticks * GRAY_PITCH, 0, { ...TURN, duration, onUpdate: v => gRing.setAttribute('transform', `rotate(${v} ${CX} ${CY})`) }))
+    setMoney(ghost.firstElementChild as HTMLElement, fmt(base))
+    track(animate(ghost, { rotate: [STEP_DEG, 0] }, { ...TURN, duration }))
+    track(animate(ghost, { opacity: [1, 0] }, { duration: duration * 0.7, ease: EASE }))
+  }
+
   // the pill above the needle shows the latest purchase
   function setSpend(sp: number, nRows: number, dur: number) {
     const from = cur.spend, on = sp > 0, last = Math.max(0, sp - from) || (on ? cur.last : 0), lastFrom = cur.last
@@ -202,16 +221,16 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
     cur.idx = i; onStep(i)
     if (i === 0) { spin(gRing, -grayTicks(INCOME - cur.num) * GRAY_PITCH, D(1.2, inst), false); tweenNum(INCOME, D(1.2, inst)); setBar(st, D(1.2, inst)); return }
     const isDiv = !!st.dial && !STEPS[prev]?.dial // the ÷ step: first step with the dial out
-    const dur = D(isDiv ? 1.6 : 0.9, inst)
+    const dur = D(isDiv || st.next ? 1.6 : 0.9, inst)
     // the gray ring turns by the change in the main number; the markers ride along once they're out
     const dNum = st.num - cur.num, dSpend = (st.spend ?? 0) - cur.spend
-    spin(gRing, -grayTicks(dNum) * GRAY_PITCH, dur, cur.dialOn && !!st.dial && !isDiv)
+    if (!st.next) spin(gRing, -grayTicks(dNum) * GRAY_PITCH, dur, cur.dialOn && !!st.dial && !isDiv)
     // the orange ring turns one tick per dollar of each purchase (max 40)
     if (dSpend > 0 && dur) {
       const deg = Math.min(40, Math.round(dSpend)) * ORANGE_PITCH
       track(animate(deg, 0, { ...TURN, duration: dur * 0.9, onUpdate: v => { ring.rot = v; paintOrange() } }))
     }
-    tweenNum(st.num, dur, isDiv && dur ? dur * 0.05 : 0)
+    tweenNum(st.num, dur, (isDiv || st.next) && dur ? dur * 0.05 : 0)
     setChip(st.chip, dur ? 0.7 / speed : 0)
     setLbl(st.label, dur ? 0.7 / speed : 0)
     setBar(st, dur)
@@ -222,7 +241,8 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
       if (!dur) landNow()
       else { const id = runId; setTimeout(() => { if (id === runId && cur.idx === i) landNow() }, dur * 1000 * 0.9) }
     }
-    if (st.dial) setDial(true, st.num, dur, !!dur && isDiv)
+    if (st.next) rollDay(st.num, dur)
+    else if (st.dial) setDial(true, st.num, dur, !!dur && isDiv)
     else if (cur.dialOn || inst) setDial(false, st.num, dur, false)
     setSpend(st.spend ?? 0, st.rows ?? 0, dur)
   }
@@ -230,6 +250,7 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
   function reset() {
     stopAll()
     gRing.removeAttribute('transform'); ring.rot = 0
+    animate(ghost, { opacity: 0, rotate: 0 }, { duration: 0 })
     Object.assign(cur, { idx: -1, num: 0, chip: 'x', lbl: '' })
     setMoney(num, '$0')
     setChip(null, 0); setLbl('income', 0); setDial(false, 0, 0, false); setSpend(0, 0, 0)

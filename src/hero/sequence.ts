@@ -10,7 +10,7 @@ export const PURCHASES = [
   { name: "Trader Joe's", amount: 33, icon: 'apple' },
 ] as const
 
-export type ChipKind = 'exp' | 'sav' | 'spd' | 'div' | 'spt'
+export type ChipKind = 'exp' | 'sav' | 'spd' | 'div' | 'spt' | 'add'
 export type Step = {
   name: string
   num: number
@@ -21,6 +21,7 @@ export type Step = {
   dial?: boolean
   spend?: number
   rows?: number
+  next?: boolean // the day rolls over: the dial turns one day and tomorrow's budget lands on today's leftover
   // what changes once the number has landed: a new caption, and (optionally) the green segment
   land?: { chip: [ChipKind, string]; green?: boolean }
 }
@@ -48,4 +49,6 @@ export const STEPS: Step[] = [
     spend: spent(i + 1),
     rows: i + 1,
   })),
+  // Next day: purchases clear, the dial turns one day, and $23 left over + $61 lands on the $84 marker.
+  { name: 'Next day', num: DAILY * 2 - spent(PURCHASES.length), chip: ['add', `+${fmt(DAILY)}`], label: 'left today', bar: [EXPENSES, SAVINGS], green: true, dial: true, spend: 0, rows: 0, next: true, land: { chip: ['spt', 'left today'] } },
 ]
