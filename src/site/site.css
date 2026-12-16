@@ -1,0 +1,28 @@
+/* Shared top bar (tokens in src/tokens.css). Its parent is position: relative with --page-edge top padding;
+   the links sit --page-edge from the top and right to match. */
+.site-logo { display: block; width: 24px; height: 24px; }
+.site-logo img { display: block; }
+.site-logo:focus-visible, .site-nav a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-xs); }
+.site-nav { position: absolute; top: var(--page-edge); right: var(--page-edge); height: 24px; display: flex; align-items: center; gap: var(--space-6); }
+.site-nav a { font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: 20px; letter-spacing: var(--tracking-tight); color: var(--ink-40); text-decoration: none; transition: color var(--dur-fast); }
+.site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--ink-70); }
+/* phones: logo left, --page-edge in like the links on the right */
+@media (max-width: 600px) { .site-nav { gap: var(--space-4); } .site-logo { align-self: flex-start; margin-left: calc(var(--page-edge) - var(--space-4)); } }
+
+/* Support and Privacy pages: same header as home, then a single readable column. */
+.site-head { position: relative; display: flex; flex-direction: column; align-items: center; padding: var(--page-edge) var(--space-4) 0; }
+.doc { max-width: 648px; margin: 0 auto; padding: 88px var(--space-6) 120px; }
+.doc h1 { margin: 0; font-size: var(--text-xl); font-weight: var(--weight-medium); line-height: 1.1; letter-spacing: var(--tracking-display); color: var(--ink); }
+.doc .updated { margin: 14px 0 0; font-size: var(--text-md); color: var(--ink-50); }
+.doc .lede { margin: 28px 0 0; font-size: var(--text-lg); line-height: 1.55; color: var(--ink); }
+.doc h2 { margin: 52px 0 10px; font-size: var(--text-lg); font-weight: var(--weight-medium); line-height: 1.35; color: var(--ink); }
+.doc p, .doc li { font-size: var(--text-base); line-height: 1.65; color: var(--ink-60); }
+.doc p { margin: 0; }
+.doc ul { margin: 0; padding-left: 18px; }
+.doc li + li { margin-top: var(--space-1); }
+.doc a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.doc .lede a { color: var(--ink); }
+.doc a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-radius: 2px; }
+/* the only footer: one muted line at the end of Support and Privacy */
+.doc-copy { max-width: 648px; margin: -72px auto 0; padding: 0 var(--space-6) 48px; font-size: var(--text-sm); line-height: 20px; color: var(--ink-40); }
+@media (max-width: 600px) { .doc { padding-top: 56px; } .doc h1 { font-size: 34px; } .doc .lede { font-size: 17px; } }

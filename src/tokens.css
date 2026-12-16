@@ -1,0 +1,67 @@
+/* Design tokens for the whole site. Every color, type size, radius, spacing step and timing in the CSS
+   comes from here. Exceptions: positions and sizes inside the dial stage, which are Figma frame
+   coordinates (1440x1024) and scale with it, live in hero.css as plain px. */
+:root {
+  /* ink: #020202 (Figma text) and its tints */
+  --ink: #020202;
+  --ink-70: rgba(2, 2, 2, 0.7);
+  --ink-60: rgba(2, 2, 2, 0.6);
+  --ink-50: rgba(2, 2, 2, 0.5);
+  --ink-40: rgba(2, 2, 2, 0.4);
+  --ink-30: rgba(2, 2, 2, 0.3);
+  --white: #fff;
+
+  /* neutrals */
+  --gray-50: #fafafa;  /* guide card, dial disc */
+  --gray-100: #f0f0f0; /* active tab, purchase rows, income pill */
+  --gray-200: #e8e8e8; /* dial ticks, meter track, inactive dots, row icon */
+  --gray-300: #cdcdcd; /* next-day markers, expenses segment before it turns orange */
+  --gray-500: #8e8e93; /* income pill text, row icon glyph */
+
+  /* categories (Figma) */
+  --orange: #f2683a;
+  --orange-bg: #fde4da;   /* purchase pill above the needle */
+  --cat-exp: #f36334;
+  --cat-exp-bg: #f6e5df;
+  --cat-sav: #a5b7f1;
+  --cat-sav-bg: #eaedf8;
+  --cat-spd: #a7c28a;
+  --cat-spd-bg: #eef3e9;
+
+  /* type */
+  --font: "DM Sans", system-ui, sans-serif;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --text-sm: 13px;   /* nav, guide tabs, helper lines, captions */
+  --text-md: 14px;   /* App Store button, dial captions and pills, updated date */
+  --text-base: 16px; /* body copy */
+  --text-lg: 19px;   /* lede, section headings */
+  --text-xl: 40px;   /* page titles */
+  --text-hero: 64px; /* landing headline */
+  --tracking-tight: -0.01em;
+  --tracking-tighter: -0.02em;
+  --tracking-display: -0.035em;
+
+  /* radii */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-full: 999px;
+
+  /* spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --page-edge: 30px; /* header: logo from the top, links from the top and right */
+
+  /* motion */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 0.2s;
+  --dur: 0.3s;
+  --dur-slow: 0.4s;
+
+  --focus-ring: 2px solid var(--orange);
+}
