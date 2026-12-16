@@ -1,5 +1,5 @@
 import { animate } from 'motion'
-import { roll, setRoll } from './roll'
+import { setDigits } from './digits'
 import { STEPS, INCOME, DAILY, fmt, type Step } from './sequence'
 
 // Emil Kowalski's ease-in-out
@@ -52,8 +52,9 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
   }
 
   function tweenNum(to: number, dur: number, delay = 0) {
-    cur.num = to
-    roll(num, fmt(to), dur, delay).forEach(track)
+    const from = cur.num; cur.num = to
+    if (!dur) { setDigits(num, fmt(to)); return }
+    track(animate(from, to, { duration: dur, delay, ease: EASE, onUpdate: v => setDigits(num, fmt(v)) }))
   }
 
   function setChip(c: Step['chip'], dur: number) {
@@ -95,15 +96,15 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
 
   function setDial(on: boolean, base: number, dur: number, spin: boolean) {
     dials.forEach((d, i) => {
-      const k = i + 1, span = d.firstElementChild as HTMLElement, val = base + DAILY * k
+      const k = i + 1, span = d.firstElementChild as HTMLElement, val = base + DAILY * k, from = cur.dial[i]
       cur.dial[i] = val
-      if (!dur) { animate(d, { rotate: on ? STEP_DEG * k : 0, opacity: on ? 1 : 0 }, { duration: 0 }); setRoll(span, fmt(val)); return }
+      if (!dur) { animate(d, { rotate: on ? STEP_DEG * k : 0, opacity: on ? 1 : 0 }, { duration: 0 }); setDigits(span, fmt(val)); return }
       if (spin) {
         // spin each $61 marker out of the main number
-        setRoll(span, fmt(val))
+        setDigits(span, fmt(val))
         track(animate(d, { rotate: [0, STEP_DEG * k], opacity: [0, 1] }, { duration: dur * (0.8 + k * 0.2), delay: dur * 0.15 * k, ease: EASE }))
       } else if (on) {
-        roll(span, fmt(val), dur, dur * 0.08 * i).forEach(track)
+        track(animate(from, val, { duration: dur, ease: EASE, onUpdate: v => setDigits(span, fmt(v)) }))
       } else track(animate(d, { opacity: 0 }, { duration: dur * 0.4 }))
     })
     cur.dialOn = on
@@ -113,12 +114,11 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
     const from = cur.spend, on = sp > 0
     cur.spend = sp
     if (!dur) {
-      arc(sp); setRoll(pill, fmt(sp))
+      arc(sp); setDigits(pill, fmt(sp))
       animate(pill, { opacity: on ? 1 : 0, y: 0 }, { duration: 0 })
       needle.setAttribute('opacity', on ? '1' : '0')
     } else {
-      track(animate(from, sp, { duration: dur, ease: EASE, onUpdate: arc }))
-      roll(pill, fmt(sp), dur).forEach(track)
+      track(animate(from, sp, { duration: dur, ease: EASE, onUpdate: v => { arc(v); setDigits(pill, fmt(v)) } }))
       if (on && !from) {
         track(animate(pill, { opacity: 1, y: [6, 0] }, { duration: dur * 0.6, ease: EASE }))
         track(animate(needle, { opacity: [0, 1] }, { duration: dur * 0.5 }))
@@ -154,7 +154,7 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
   function reset() {
     stopAll()
     Object.assign(cur, { idx: -1, num: 0, chip: 'x', lbl: '' })
-    setRoll(num, '$0')
+    setDigits(num, '$0')
     setChip(null, 0); setLbl('income', 0); setDial(false, 0, 0, false); setSpend(0, 0, 0)
     for (const el of [sE, sS, sR]) drawSeg(el, 0, 0)
     sR.style.transition = 'none'

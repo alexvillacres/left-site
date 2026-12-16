@@ -49,8 +49,5 @@
 .hero-steps { display: flex; gap: 2px; background: #fff; border-radius: 22px; padding: 2px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .hero-steps button { box-shadow: none; height: 36px; padding: 0 11px; }
 
-/* rolling numbers (roll.ts): fixed-width digit cells stand in for tabular figures, which DM Sans lacks */
-.rl { display: inline-block; white-space: pre; }
-.rl-d { width: .6em; text-align: center; }
-.rl-slot { display: inline-block; position: relative; }
-.rl-out { position: absolute; inset: 0; display: flex; justify-content: center; }
+/* fixed-width digit cells (digits.ts) stand in for tabular figures, which DM Sans lacks */
+.tn-d { display: inline-block; width: .6em; text-align: center; }
