@@ -66,7 +66,7 @@
 .hero-guide { position: absolute; left: max(24px, calc(50% - 696px)); top: 60px; z-index: 2; }
 .hero-guide ol { list-style: none; margin: 0; padding: 4px; width: 128px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; border-radius: 8px; background: #fafafa; }
 .hero-guide li { position: relative; }
-.hero-guide button { display: block; width: 100%; padding: 6px 10px; border: 0; border-radius: 4px; background: none; font: inherit; font-size: 13px; font-weight: 500; line-height: 20px; letter-spacing: -0.01em; color: rgba(2,2,2,.3); text-align: left; white-space: nowrap; cursor: pointer; transition: background .2s, color .2s; }
+.hero-guide button { display: block; width: 100%; padding: 4px 10px; border: 0; border-radius: 4px; background: none; font: inherit; font-size: 13px; font-weight: 500; line-height: 20px; letter-spacing: -0.01em; color: rgba(2,2,2,.3); text-align: left; white-space: nowrap; cursor: pointer; transition: background .2s, color .2s; }
 .hero-guide button:hover { color: rgba(2,2,2,.7); }
 .hero-guide li.on button { background: #f0f0f0; color: #020202; }
 .hero-guide button:focus-visible { outline: 2px solid var(--left-orange); outline-offset: 1px; }
