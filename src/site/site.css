@@ -20,4 +20,6 @@
 .doc li + li { margin-top: 4px; }
 .doc a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .doc .lede a { color: #111; }
+/* the only footer: one muted line at the end of Support and Privacy */
+.doc-copy { max-width: 648px; margin: -72px auto 0; padding: 0 24px 48px; font-size: 13px; line-height: 20px; color: rgba(2,2,2,.4); }
 @media (max-width: 600px) { .doc { padding-top: 56px; } .doc h1 { font-size: 34px; } .doc .lede { font-size: 17px; } }

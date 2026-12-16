@@ -8,6 +8,7 @@ export function mount(current: 'privacy' | 'support', body: ReactNode) {
     <StrictMode>
       <header className="site-head"><SiteBar current={current} /></header>
       <main className="doc">{body}</main>
+      <p className="doc-copy">© {new Date().getFullYear()} Alex Villacres</p>
     </StrictMode>,
   )
 }
