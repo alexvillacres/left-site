@@ -234,10 +234,11 @@ export function createHero(root: HTMLElement, onStep: (i: number, dwell: number)
     // the gray ring turns by the change in the main number; the markers ride along once they're out
     const dNum = st.num - cur.num, dSpend = (st.spend ?? 0) - cur.spend
     if (!st.next) spin(gRing, -grayTicks(dNum) * GRAY_PITCH, dur)
-    // the orange ring turns one tick per dollar of each purchase (max 40)
+    // the orange ring turns one tick per dollar of each purchase (max 40), the opposite way to the gray ring:
+    // spending goes up while what's left goes down
     if (dSpend > 0 && dur) {
       const deg = Math.min(40, Math.round(dSpend)) * ORANGE_PITCH
-      track(animate(deg, 0, { ...TURN, duration: dur * 0.9, onUpdate: v => { ring.rot = v; paintOrange() } }))
+      track(animate(-deg, 0, { ...TURN, duration: dur * 0.9, onUpdate: v => { ring.rot = v; paintOrange() } }))
     }
     tweenNum(st.num, dur, (isDiv || st.next) && dur ? dur * 0.05 : 0)
     setChip(st.chip, dur ? 0.7 / speed : 0)
