@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { createHero, CX, CY, type Hero } from './engine'
+import { BAR_PATH, createHero, CX, CY, type Hero } from './engine'
 import { PURCHASES, STEPS } from './sequence'
 import './hero.css'
 
@@ -7,7 +7,7 @@ const FRAME_W = 1440
 // Only the dial part of the 1440x1024 Figma frame (from the purchase rows at y=369 down) is scaled;
 // the heading is laid out at its real size above it.
 const STAGE_TOP = 369, STAGE_H = 1024 - STAGE_TOP
-const STAGE_CONTENT_H = 930 - STAGE_TOP // down to just under the bar; the rest is croppable dial
+const STAGE_CONTENT_H = 950 - STAGE_TOP // down to just under the meter arc; the rest is croppable dial
 const STAGE_GAP = 16 // breathing room under the heading
 const STAGE_MIN_W = 420 // keep the rows and bar (337px / 320px) clear of the screen edges
 
@@ -102,7 +102,11 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
           <div className="hero-dl hero-num"><span data-h="num">$0</span></div>
           <div className="hero-chip" data-h="chip" />
           <div className="hero-lbl" data-h="lbl">income</div>
-          <div className="hero-bar"><i data-h="sR" /><i data-h="sE" className="exp" /><i data-h="sS" className="sav" /></div>
+          <svg className="hero-bar" viewBox={`0 0 ${FRAME_W} 1024`} aria-hidden="true">
+            <path d={BAR_PATH} data-h="sR" />
+            <path d={BAR_PATH} data-h="sE" className="exp" />
+            <path d={BAR_PATH} data-h="sS" className="sav" />
+          </svg>
         </div>
       </div>
 

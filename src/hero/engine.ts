@@ -5,6 +5,10 @@ import { STEPS, INCOME, DAILY, fmt, type Step } from './sequence'
 export const EASE = [0.77, 0, 0.175, 1] as const
 export const CX = 720, CY = 1349, STEP_DEG = 16.5
 const W = 320, G = 4
+// The meter is an arc concentric with the gauge, through the old bar's centre line (y = 908), W long.
+export const BAR_R = CY - 908, BAR_H = 10
+const BAR_A = W / 2 / BAR_R
+export const BAR_PATH = `M ${CX - BAR_R * Math.sin(BAR_A)} ${CY - BAR_R * Math.cos(BAR_A)} A ${BAR_R} ${BAR_R} 0 0 1 ${CX + BAR_R * Math.sin(BAR_A)} ${CY - BAR_R * Math.cos(BAR_A)}`
 const TRACK = '#e3e3e3', GREEN = '#a7c58b'
 
 type Anim = { stop: () => void; then: (f: () => void) => Promise<unknown> }
@@ -12,7 +16,17 @@ type Anim = { stop: () => void; then: (f: () => void) => Promise<unknown> }
 export function createHero(root: HTMLElement, onStep: (i: number) => void) {
   const q = <T extends Element = HTMLElement>(k: string) => root.querySelector(`[data-h="${k}"]`) as unknown as T
   const num = q('num'), chip = q('chip'), lbl = q('lbl'), pill = q('pill')
-  const sE = q('sE'), sS = q('sS'), sR = q('sR')
+  const sE = q<SVGPathElement>('sE'), sS = q<SVGPathElement>('sS'), sR = q<SVGPathElement>('sR')
+  // each meter segment is a stretch [l, l + w] of the arc, drawn as a round-capped dash
+  const segs = new Map([sE, sS, sR].map(el => [el, { l: 0, w: 0 }]))
+  const drawSeg = (el: SVGPathElement, l: number, w: number) => {
+    const cap = Math.min(BAR_H, w) / 2
+    el.style.strokeWidth = String(cap * 2)
+    el.style.strokeDasharray = `${Math.max(0, w - cap * 2)} ${W * 2}`
+    el.style.strokeDashoffset = String(-(l + cap))
+    el.style.visibility = w > 0.01 ? 'visible' : 'hidden'
+    Object.assign(segs.get(el)!, { l, w })
+  }
   const needle = q<SVGRectElement>('needle')
   const dials = [q('d1'), q('d2'), q('d3')]
   const rows = [...root.querySelectorAll<HTMLElement>('[data-h="row"]')]
@@ -69,11 +83,14 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
     const n = 1 + +(e > 0) + +(s > 0), avail = W - G * (n - 1)
     const we = (e / INCOME) * avail, ws = (s / INCOME) * avail
     const ls = we + (e > 0 ? G : 0), lr = ls + ws + (s > 0 ? G : 0)
-    const o = { duration: dur, ease: EASE }
     sE.classList.toggle('orange', expOrange)
-    track(animate(sE, { left: '0px', width: we + 'px' }, o))
-    track(animate(sS, { left: ls + 'px', width: ws + 'px' }, o))
-    track(animate(sR, { left: lr + 'px', width: W - lr + 'px', backgroundColor: st.green ? GREEN : TRACK }, o))
+    sR.style.transition = `stroke ${dur}s cubic-bezier(${EASE.join(',')})`
+    sR.style.stroke = st.green ? GREEN : TRACK
+    const to: [SVGPathElement, number, number][] = [[sE, 0, we], [sS, ls, ws], [sR, lr, W - lr]]
+    const from = to.map(([el]) => ({ ...segs.get(el)! }))
+    const step = (t: number) => to.forEach(([el, l, w], i) => drawSeg(el, from[i].l + (l - from[i].l) * t, from[i].w + (w - from[i].w) * t))
+    if (!dur) { step(1); return }
+    track(animate(0, 1, { duration: dur, ease: EASE, onUpdate: step }))
   }
 
   function setDial(on: boolean, base: number, dur: number, spin: boolean) {
@@ -138,8 +155,9 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
     Object.assign(cur, { idx: -1, num: 0, chip: 'x', lbl: '' })
     num.textContent = '$0'
     setChip(null, 0); setLbl('income', 0); setDial(false, 0, 0, false); setSpend(0, 0, 0)
-    for (const el of [sE, sS, sR]) { el.style.width = '0px'; el.style.left = '0px' }
-    sR.style.backgroundColor = TRACK
+    for (const el of [sE, sS, sR]) drawSeg(el, 0, 0)
+    sR.style.transition = 'none'
+    sR.style.stroke = TRACK
   }
 
   async function play() {

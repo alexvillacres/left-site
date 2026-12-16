@@ -21,11 +21,12 @@
 .k-spd { background: #e8f0df; color: #86a868; }
 
 .hero-lbl { left: 0; right: 0; top: 872px; text-align: center; font-size: 15px; color: #6d6d6d; }
-.hero-bar { left: 561px; top: 903px; width: 320px; height: 10px; }
-.hero-bar i { position: absolute; top: 0; left: 0; width: 0; height: 10px; border-radius: 5px; background: #e3e3e3; }
-.hero-bar i.exp { background: var(--left-gray); }
-.hero-bar i.exp.orange { background: var(--left-orange); }
-.hero-bar i.sav { background: var(--left-blue); }
+/* the meter: three dashes along an arc concentric with the gauge (geometry in engine.ts) */
+.hero-bar { inset: 0; overflow: visible; pointer-events: none; }
+.hero-bar path { fill: none; stroke: #e3e3e3; stroke-linecap: round; visibility: hidden; }
+.hero-bar path.exp { stroke: var(--left-gray); }
+.hero-bar path.exp.orange { stroke: var(--left-orange); }
+.hero-bar path.sav { stroke: var(--left-blue); }
 
 /* Numbers on the gauge: a 0x0 pivot at the dial centre, rotated for the $61 markers.
    Every label is centred on the same circle (Figma's text path, r = 634.93) so they line up. */
