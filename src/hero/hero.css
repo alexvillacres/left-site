@@ -31,9 +31,9 @@
 /* Numbers on the gauge: a 0x0 pivot at the dial centre, rotated for the $61 markers.
    Every label is centred on the same circle (Figma's text path, r = 634.93) so they line up. */
 .hero-dl { left: 720px; top: 1349px; width: 0; height: 0; opacity: 0; }
-.hero-dl span { position: absolute; left: 0; bottom: 634.93px; transform: translate(-50%, 50%); line-height: 1; font-size: 22px; font-weight: 500; color: #cdcdcd; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hero-dl > span { position: absolute; left: 0; bottom: 634.93px; transform: translate(-50%, 50%); line-height: 1; font-size: 22px; font-weight: 500; color: #cdcdcd; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .hero-dl.hero-num { opacity: 1; }
-.hero-num span { font-size: 34px; color: #111; letter-spacing: -.01em; }
+.hero-num > span { font-size: 34px; color: #111; letter-spacing: -.01em; }
 
 .hero-tx { left: 552px; top: 369px; width: 337px; }
 .hero-row { display: flex; align-items: center; gap: 12px; height: 51px; padding: 0 18px 0 9px; margin-bottom: 7px; border-radius: 26px; background: #f1f1f1; font-size: 14px; opacity: 0; }
@@ -48,3 +48,9 @@
 .hero-ctl button:focus-visible { outline: 2px solid var(--left-orange); outline-offset: 2px; }
 .hero-steps { display: flex; gap: 2px; background: #fff; border-radius: 22px; padding: 2px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .hero-steps button { box-shadow: none; height: 36px; padding: 0 11px; }
+
+/* rolling numbers (roll.ts): fixed-width digit cells stand in for tabular figures, which DM Sans lacks */
+.rl { display: inline-block; white-space: pre; }
+.rl-d { width: .6em; text-align: center; }
+.rl-slot { display: inline-block; position: relative; }
+.rl-out { position: absolute; inset: 0; display: flex; justify-content: center; }
