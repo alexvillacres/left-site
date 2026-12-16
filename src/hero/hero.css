@@ -14,19 +14,29 @@
 .hero-frame > * { position: absolute; }
 .hero-dial { inset: 0; overflow: visible; }
 
-.hero-chip { left: 0; right: 0; margin: auto; width: fit-content; top: 744px; height: 23px; padding: 0 9px; border-radius: 7px; font-size: 12px; font-weight: 500; line-height: 23px; white-space: nowrap; opacity: 0; }
-.k-exp, .k-div, .k-spt { background: #ececec; color: #8a8a8a; }
-.k-exp.orange { background: #fde4da; color: var(--left-orange); }
-.k-sav { background: #e6ebfc; color: #8296df; }
-.k-spd { background: #e8f0df; color: #86a868; }
+:root { --cat-exp: #f36334; --cat-exp-bg: #f6e5df; --cat-sav: #a5b7f1; --cat-sav-bg: #eaedf8; --cat-spd: #a7c28a; --cat-spd-bg: #eef3e9; }
 
-.hero-lbl { left: 0; right: 0; top: 872px; text-align: center; font-size: 15px; color: #6d6d6d; }
-/* the meter: three dashes along an arc concentric with the gauge (geometry in engine.ts) */
+/* the quiet line under the number: what was just applied (-$1,800, ÷ 31 days, …) */
+.hero-chip { left: 0; right: 0; margin: auto; width: fit-content; top: 751px; font-size: 14px; font-weight: 500; line-height: 17px; color: rgba(0,0,0,.3); white-space: nowrap; opacity: 0; }
+
+.hero-lbl { display: none; } /* the old step label; the pills under the meter replace it */
+
+/* the meter: three round-capped dashes along Figma's meter arc (geometry in engine.ts) */
 .hero-bar { inset: 0; overflow: visible; pointer-events: none; }
 .hero-bar path { fill: none; stroke: #e3e3e3; stroke-linecap: round; visibility: hidden; }
 .hero-bar path.exp { stroke: var(--left-gray); }
-.hero-bar path.exp.orange { stroke: var(--left-orange); }
-.hero-bar path.sav { stroke: var(--left-blue); }
+.hero-bar path.exp.orange { stroke: var(--cat-exp); }
+.hero-bar path.sav { stroke: var(--cat-sav); }
+
+/* category pills under the meter; each slides open from zero width so the row stays centred */
+.hero-cats { left: 0; right: 0; top: 989px; display: flex; justify-content: center; }
+.cat { display: grid; grid-template-columns: 0fr; opacity: 0; transition-property: grid-template-columns, opacity, padding; transition-timing-function: cubic-bezier(.77, 0, .175, 1); }
+.cat + .cat.on { padding-left: 12px; }
+.cat.on { grid-template-columns: 1fr; opacity: 1; }
+.cat b { overflow: hidden; min-width: 0; white-space: nowrap; padding: 4px 8px; border-radius: 8px; font-size: 14px; font-weight: 500; line-height: 1.05; }
+.cat-exp b { background: var(--cat-exp-bg); color: var(--cat-exp); }
+.cat-sav b { background: var(--cat-sav-bg); color: var(--cat-sav); }
+.cat-spd b { background: var(--cat-spd-bg); color: var(--cat-spd); }
 
 /* Numbers on the gauge: a 0x0 pivot at the dial centre, rotated for the $61 markers.
    Every label is centred on the same circle (Figma's text path, r = 634.93) so they line up. */
@@ -41,13 +51,13 @@
 .hero-row b { font-weight: 400; flex: 1; }
 .hero-pill { left: 0; right: 0; margin: auto; width: fit-content; top: 542px; height: 27px; padding: 0 8px; border-radius: 7px; background: #fde4da; color: var(--left-orange); font-size: 17px; font-weight: 500; line-height: 27px; opacity: 0; font-variant-numeric: tabular-nums; }
 
-/* dev-only controls */
-.hero-ctl { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 8px 12px 12px; font-size: 14px; z-index: 10; }
-.hero-ctl button { font: inherit; height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: #fff; color: #222; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+/* dev-only controls: a small floating bar on the left edge, clear of the visual */
+.hero-ctl { position: fixed; left: 12px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; padding: 4px; border-radius: 12px; background: rgba(255,255,255,.92); box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 4px 16px rgba(0,0,0,.06); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 12px; z-index: 10; }
+.hero-ctl button { font: inherit; height: 26px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: #333; text-align: left; cursor: pointer; }
+.hero-ctl button:hover { background: #f1f1f1; }
 .hero-ctl button[aria-pressed="true"] { background: #111; color: #fff; }
-.hero-ctl button:focus-visible { outline: 2px solid var(--left-orange); outline-offset: 2px; }
-.hero-steps { display: flex; gap: 2px; background: #fff; border-radius: 22px; padding: 2px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
-.hero-steps button { box-shadow: none; height: 36px; padding: 0 11px; }
+.hero-ctl button:focus-visible { outline: 2px solid var(--left-orange); outline-offset: 1px; }
+.hero-steps { display: flex; flex-direction: column; gap: 2px; padding: 2px 0; margin: 2px 0; border-block: 1px solid #eee; }
 
 /* the thousands comma keeps its proportional width; only digits are tabular */
 .pn { font-variant-numeric: proportional-nums; }

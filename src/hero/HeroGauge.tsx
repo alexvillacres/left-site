@@ -7,7 +7,7 @@ const FRAME_W = 1440
 // Only the dial part of the 1440x1024 Figma frame (from the purchase rows at y=369 down) is scaled;
 // the heading is laid out at its real size above it.
 const STAGE_TOP = 369, STAGE_H = 1024 - STAGE_TOP
-const STAGE_CONTENT_H = 950 - STAGE_TOP // down to just under the meter arc; the rest is croppable dial
+const STAGE_CONTENT_H = 1020 - STAGE_TOP // down to the ends of the meter arc and its pills
 const STAGE_GAP = 16 // breathing room under the heading
 const STAGE_MIN_W = 420 // keep the rows and bar (337px / 320px) clear of the screen edges
 
@@ -36,7 +36,6 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
   const hero = useRef<Hero>(null)
   const [step, setStep] = useState(-1)
   const [slow, setSlow] = useState(false)
-  const [expOrange, setExpOrange] = useState(false)
 
   // Fit the dial stage into the space under the heading, never above 1:1, pinned to the bottom.
   // When space is short, crop the empty strip under the bar before shrinking anything.
@@ -107,6 +106,11 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
             <path d={BAR_PATH} data-h="sE" className="exp" />
             <path d={BAR_PATH} data-h="sS" className="sav" />
           </svg>
+          <div className="hero-cats">
+            <span className="cat cat-exp" data-h="catE"><b>Expenses</b></span>
+            <span className="cat cat-sav" data-h="catS"><b>Savings</b></span>
+            <span className="cat cat-spd" data-h="catR"><b>Spendable</b></span>
+          </div>
         </div>
       </div>
 
@@ -118,8 +122,7 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
               <button key={s.name} aria-pressed={i === step} onClick={() => hero.current?.jump(i)}>{s.name}</button>
             ))}
           </div>
-          <button aria-pressed={slow} onClick={() => { hero.current?.setSpeed(slow ? 1 : 0.5); setSlow(!slow) }}>0.5× speed</button>
-          <button aria-pressed={expOrange} onClick={() => { hero.current?.setExpOrange(!expOrange); setExpOrange(!expOrange) }}>Expenses in orange</button>
+          <button aria-pressed={slow} onClick={() => { hero.current?.setSpeed(slow ? 1 : 0.5); setSlow(!slow) }}>0.5×</button>
         </div>
       )}
     </div>

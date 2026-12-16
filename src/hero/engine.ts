@@ -4,12 +4,12 @@ import { STEPS, INCOME, DAILY, fmt, type Step } from './sequence'
 // Emil Kowalski's ease-in-out
 export const EASE = [0.77, 0, 0.175, 1] as const
 export const CX = 720, CY = 1349, STEP_DEG = 16.5
-const W = 320, G = 4
-// The meter is an arc concentric with the gauge, through the old bar's centre line (y = 908), W long.
-export const BAR_R = CY - 908, BAR_H = 10
-const BAR_A = W / 2 / BAR_R
-export const BAR_PATH = `M ${CX - BAR_R * Math.sin(BAR_A)} ${CY - BAR_R * Math.cos(BAR_A)} A ${BAR_R} ${BAR_R} 0 0 1 ${CX + BAR_R * Math.sin(BAR_A)} ${CY - BAR_R * Math.cos(BAR_A)}`
-const TRACK = '#e3e3e3', GREEN = '#a7c58b'
+// The meter: Figma's "meter" arcs, centred at (720, 1084) with r = 179 and spanning ±66°; W is its length.
+const BAR_CY = 1084, BAR_R = 179, BAR_A = (66 * Math.PI) / 180, G = 8
+const W = BAR_R * BAR_A * 2
+export const BAR_H = 10
+export const BAR_PATH = `M ${CX - BAR_R * Math.sin(BAR_A)} ${BAR_CY - BAR_R * Math.cos(BAR_A)} A ${BAR_R} ${BAR_R} 0 0 1 ${CX + BAR_R * Math.sin(BAR_A)} ${BAR_CY - BAR_R * Math.cos(BAR_A)}`
+const TRACK = '#e3e3e3', GREEN = '#a7c28a'
 
 // Digits use DM Sans's tabular figures; the comma keeps its normal narrow width (see .pn in hero.css).
 function setMoney(el: HTMLElement, text: string) {
@@ -27,6 +27,7 @@ type Anim = { stop: () => void; then: (f: () => void) => Promise<unknown> }
 export function createHero(root: HTMLElement, onStep: (i: number) => void) {
   const q = <T extends Element = HTMLElement>(k: string) => root.querySelector(`[data-h="${k}"]`) as unknown as T
   const num = q('num'), chip = q('chip'), lbl = q('lbl'), pill = q('pill')
+  const cats = [q('catE'), q('catS'), q('catR')]
   const sE = q<SVGPathElement>('sE'), sS = q<SVGPathElement>('sS'), sR = q<SVGPathElement>('sR')
   // each meter segment is a stretch [l, l + w] of the arc, drawn as a round-capped dash
   const segs = new Map([sE, sS, sR].map(el => [el, { l: 0, w: 0 }]))
@@ -45,7 +46,7 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 
   const cur = { idx: -1, num: 0, spend: 0, dial: [0, 0, 0], dialOn: false, rows: 0, chip: '', lbl: '' }
-  let speed = 1, expOrange = false, runId = 0, live: Anim[] = []
+  let speed = 1, expOrange = true, runId = 0, live: Anim[] = []
   const track = (a: Anim) => (live.push(a), a)
   const stopAll = () => { live.forEach(a => { try { a.stop() } catch { /* done */ } }); live = [] }
   const D = (s: number, inst?: boolean) => (inst || reduced ? 0 : s / speed)
@@ -97,6 +98,12 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
     sE.classList.toggle('orange', expOrange)
     sR.style.transition = `stroke ${dur}s cubic-bezier(${EASE.join(',')})`
     sR.style.stroke = st.green ? GREEN : TRACK
+    // the category pills under the meter appear as each part is set aside
+    const shown = [e > 0, s > 0, st.green]
+    shown.forEach((on, i) => {
+      cats[i].style.transitionDuration = dur ? `${dur * 0.8}s` : '0s'
+      cats[i].classList.toggle('on', on)
+    })
     const to: [SVGPathElement, number, number][] = [[sE, 0, we], [sS, ls, ws], [sR, lr, W - lr]]
     const from = to.map(([el]) => ({ ...segs.get(el)! }))
     const step = (t: number) => to.forEach(([el, l, w], i) => drawSeg(el, from[i].l + (l - from[i].l) * t, from[i].w + (w - from[i].w) * t))
@@ -126,11 +133,11 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
     const from = cur.spend, on = sp > 0
     cur.spend = sp
     if (!dur) {
-      arc(sp); setMoney(pill, fmt(sp))
+      arc(sp); setMoney(pill, '-' + fmt(sp))
       animate(pill, { opacity: on ? 1 : 0, y: 0 }, { duration: 0 })
       needle.setAttribute('opacity', on ? '1' : '0')
     } else {
-      track(animate(from, sp, { duration: dur, ease: EASE, onUpdate: v => { arc(v); setMoney(pill, fmt(v)) } }))
+      track(animate(from, sp, { duration: dur, ease: EASE, onUpdate: v => { arc(v); setMoney(pill, '-' + fmt(v)) } }))
       if (on && !from) {
         track(animate(pill, { opacity: 1, y: [6, 0] }, { duration: dur * 0.6, ease: EASE }))
         track(animate(needle, { opacity: [0, 1] }, { duration: dur * 0.5 }))

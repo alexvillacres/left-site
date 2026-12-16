@@ -28,15 +28,16 @@ export const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
 const spent = (n: number) => PURCHASES.slice(0, n).reduce((s, p) => s + p.amount, 0)
 
 export const STEPS: Step[] = [
+  // chip: the quiet gray line under the number, saying what was just applied
   { name: 'Income', num: INCOME, chip: null, label: 'income', bar: [0, 0], green: false },
-  { name: 'Expenses', num: INCOME - EXPENSES, chip: ['exp', `${fmt(EXPENSES)} expenses`], label: 'expenses', bar: [EXPENSES, 0], green: false },
-  { name: 'Savings', num: INCOME - EXPENSES - SAVINGS, chip: ['sav', `${fmt(SAVINGS)} savings`], label: 'savings', bar: [EXPENSES, SAVINGS], green: false },
-  { name: 'Spendable', num: INCOME - EXPENSES - SAVINGS, chip: ['spd', 'spendable'], label: 'spendable', bar: [EXPENSES, SAVINGS], green: true },
-  { name: `÷ ${DAYS}`, num: DAILY, chip: ['div', `÷ ${DAYS} days`], label: 'left per day', bar: [EXPENSES, SAVINGS], green: true, dial: true, spend: 0 },
+  { name: 'Expenses', num: INCOME - EXPENSES, chip: ['exp', `-${fmt(EXPENSES)}`], label: 'expenses', bar: [EXPENSES, 0], green: false },
+  { name: 'Savings', num: INCOME - EXPENSES - SAVINGS, chip: ['sav', `-${fmt(SAVINGS)}`], label: 'savings', bar: [EXPENSES, SAVINGS], green: false },
+  { name: 'Spendable', num: INCOME - EXPENSES - SAVINGS, chip: ['spd', `÷ ${DAYS} days`], label: 'spendable', bar: [EXPENSES, SAVINGS], green: true },
+  { name: `÷ ${DAYS}`, num: DAILY, chip: ['div', 'per day'], label: 'left per day', bar: [EXPENSES, SAVINGS], green: true, dial: true, spend: 0 },
   ...PURCHASES.map((p, i): Step => ({
     name: (w => w[0].toUpperCase() + w.slice(1))(p.name.split(' ').pop()!),
     num: DAILY - spent(i + 1),
-    chip: ['spt', `${fmt(DAILY)} − ${fmt(spent(i + 1))} spent`],
+    chip: ['spt', `-${fmt(p.amount)}`],
     label: 'left today',
     bar: [EXPENSES, SAVINGS],
     green: true,
