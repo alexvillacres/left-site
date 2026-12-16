@@ -9,7 +9,7 @@ const BAR_CY = 1084, BAR_R = 179, BAR_A = (66 * Math.PI) / 180, G = 8
 const W = BAR_R * BAR_A * 2
 export const BAR_H = 10
 export const BAR_PATH = `M ${CX - BAR_R * Math.sin(BAR_A)} ${BAR_CY - BAR_R * Math.cos(BAR_A)} A ${BAR_R} ${BAR_R} 0 0 1 ${CX + BAR_R * Math.sin(BAR_A)} ${BAR_CY - BAR_R * Math.cos(BAR_A)}`
-const TRACK = '#e3e3e3', GREEN = '#a7c28a'
+const TRACK = 'var(--gray-200)', GREEN = 'var(--cat-spd)' // tokens from src/tokens.css
 
 // Tick pitch in degrees (dash + gap along each ring, from HeroGauge's ticks()). The rings spin by whole ticks,
 // so a ring that has settled looks exactly like it did before: the spin is free of drift and needs no wrapping.

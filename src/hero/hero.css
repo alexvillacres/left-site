@@ -1,42 +1,43 @@
-:root { --left-orange: #f2683a; --left-blue: #a8b8f2; --left-gray: #c9c9c9; }
+/* Colors, type, radii, spacing and timings come from src/tokens.css. Positions and sizes inside .hero-frame
+   are Figma frame coordinates (1440x1024) and scale with the frame, so they stay plain px. */
 
 /* One screen, no scrolling: heading at its real size on top, the dial stage fills the rest. */
 .hero-wrap { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
 
-.hero-head { flex: none; display: flex; flex-direction: column; align-items: center; padding: 30px 16px 0; text-align: center; }
-.hero-head { position: relative; }
-/* Figma: 64px, 95% line height, -2% tracking; second line 40% black. Shrinks only on narrow screens. */
-.hero-h1 { margin: clamp(24px, 7.1dvh, 73px) 0 0; font-weight: 500; font-size: clamp(40px, 11vw, 64px); line-height: 0.95; letter-spacing: -0.02em; color: #020202; font-variation-settings: "opsz" 14; } /* Figma sets opsz 14; the browser would pick the tighter display cut at 64px */
-.hero-h1 span { color: rgba(2, 2, 2, 0.4); }
-.hero-store { margin-top: 32px; display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-radius: 100px; background: #121212; color: #fff; font-size: 14px; font-weight: 500; line-height: 1.5; letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; }
+.hero-head { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; padding: var(--page-edge) var(--space-4) 0; text-align: center; }
+/* Figma: 64px, 95% line height, -2% tracking; second line 40% ink. Shrinks only on narrow screens. */
+.hero-h1 { margin: clamp(var(--space-6), 7.1dvh, 73px) 0 0; font-weight: var(--weight-medium); font-size: clamp(40px, 11vw, var(--text-hero)); line-height: 0.95; letter-spacing: var(--tracking-tighter); color: var(--ink); font-variation-settings: "opsz" 14; } /* Figma sets opsz 14; the browser would pick the tighter display cut at 64px */
+.hero-h1 span { color: var(--ink-40); }
+.hero-store { margin-top: var(--space-8); display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4); border-radius: var(--radius-full); background: var(--ink); color: var(--white); font-size: var(--text-md); font-weight: var(--weight-medium); line-height: 1.5; letter-spacing: var(--tracking-tighter); text-decoration: none; white-space: nowrap; }
 .hero-store svg { display: block; margin: 0 2.875px; } /* icon centred in an 18px box, as in Figma */
+.hero-store:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 
 /* The dial part of the 1440x1024 Figma frame (y >= 369), scaled down only when the stage is too short or narrow. */
 .hero-stage { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; }
 .hero-frame { position: absolute; left: 50%; bottom: 0; width: 1440px; height: 1024px; transform-origin: 50% 100%; transform: translateX(-50%); }
 .hero-frame > * { position: absolute; }
 .hero-dial { inset: 0; overflow: visible; }
-
-:root { --cat-exp: #f36334; --cat-exp-bg: #f6e5df; --cat-sav: #a5b7f1; --cat-sav-bg: #eaedf8; --cat-spd: #a7c28a; --cat-spd-bg: #eef3e9; }
+.hero-disc { fill: var(--gray-50); }
+.hero-gticks { stroke: var(--gray-200); }
 
 /* the quiet line under the number: what was just applied (-$1,800, ÷ 31 days, …) */
-.hero-chip { left: 0; right: 0; margin: auto; width: fit-content; top: 751px; font-size: 14px; font-weight: 500; line-height: 17px; color: rgba(0,0,0,.3); white-space: nowrap; opacity: 0; }
+.hero-chip { left: 0; right: 0; margin: auto; width: fit-content; top: 751px; font-size: var(--text-md); font-weight: var(--weight-medium); line-height: 17px; color: var(--ink-30); white-space: nowrap; opacity: 0; }
 
 .hero-lbl { display: none; } /* the old step label; the pills under the meter replace it */
 
 /* the meter: three round-capped dashes along Figma's meter arc (geometry in engine.ts) */
 .hero-bar { inset: 0; overflow: visible; pointer-events: none; }
-.hero-bar path { fill: none; stroke: #e3e3e3; stroke-linecap: round; visibility: hidden; }
-.hero-bar path.exp { stroke: var(--left-gray); }
+.hero-bar path { fill: none; stroke: var(--gray-200); stroke-linecap: round; visibility: hidden; }
+.hero-bar path.exp { stroke: var(--gray-300); }
 .hero-bar path.exp.orange { stroke: var(--cat-exp); }
 .hero-bar path.sav { stroke: var(--cat-sav); }
 
 /* category pills under the meter (shown/faded by engine.ts setCats) */
-.hero-cats { left: 0; right: 0; top: 989px; display: flex; justify-content: center; gap: 12px; }
+.hero-cats { left: 0; right: 0; top: 989px; display: flex; justify-content: center; gap: var(--space-3); }
 .cat { display: none; opacity: 0; }
 .cat.on { display: block; }
-.cat b { display: block; white-space: nowrap; padding: 4px 8px; border-radius: 8px; font-size: 14px; font-weight: 500; line-height: 1.05; }
-.cat-inc b { background: #ececec; color: #8e8e93; }
+.cat b { display: block; white-space: nowrap; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); font-size: var(--text-md); font-weight: var(--weight-medium); line-height: 1.05; }
+.cat-inc b { background: var(--gray-100); color: var(--gray-500); }
 .cat-exp b { background: var(--cat-exp-bg); color: var(--cat-exp); }
 .cat-sav b { background: var(--cat-sav-bg); color: var(--cat-sav); }
 .cat-spd b { background: var(--cat-spd-bg); color: var(--cat-spd); }
@@ -44,48 +45,43 @@
 /* Numbers on the gauge: a 0x0 pivot at the dial centre, rotated for the $61 markers.
    Every label is centred on the same circle (Figma's text path, r = 634.93) so they line up. */
 .hero-dl { left: 720px; top: 1349px; width: 0; height: 0; opacity: 0; }
-.hero-dl > span { position: absolute; left: 0; bottom: 634.93px; transform: translate(-50%, 50%); line-height: 1; font-size: 22px; font-weight: 500; color: #cdcdcd; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hero-dl > span { position: absolute; left: 0; bottom: 634.93px; transform: translate(-50%, 50%); line-height: 1; font-size: 22px; font-weight: var(--weight-medium); color: var(--gray-300); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .hero-dl.hero-num { opacity: 1; }
-.hero-num > span { font-size: 34px; color: #111; }
+.hero-num > span { font-size: 34px; color: var(--ink); }
 
 .hero-tx { left: 552px; top: 369px; width: 337px; }
-.hero-row { display: flex; align-items: center; gap: 12px; height: 51px; padding: 0 18px 0 9px; margin-bottom: 7px; border-radius: 26px; background: #f1f1f1; font-size: 14px; opacity: 0; }
-.hero-row .ic { width: 33px; height: 33px; border-radius: 50%; background: #e6e6e6; display: grid; place-items: center; color: #8e8e8e; }
-.hero-row b { font-weight: 400; flex: 1; }
-.hero-pill { left: 0; right: 0; margin: auto; width: fit-content; top: 542px; height: 27px; padding: 0 8px; border-radius: 7px; background: #fde4da; color: var(--left-orange); font-size: 17px; font-weight: 500; line-height: 27px; opacity: 0; font-variant-numeric: tabular-nums; }
-
-/* dev-only controls: a small floating bar on the left edge, clear of the visual */
-.hero-ctl { position: fixed; right: 12px; bottom: 12px; display: flex; gap: 2px; padding: 4px; border-radius: 12px; background: rgba(255,255,255,.92); box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 4px 16px rgba(0,0,0,.06); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 12px; z-index: 10; }
-.hero-ctl button { font: inherit; height: 26px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: #333; cursor: pointer; }
-.hero-ctl button:hover { background: #f1f1f1; }
-.hero-ctl button[aria-pressed="true"] { background: #111; color: #fff; }
-.hero-ctl button:focus-visible { outline: 2px solid var(--left-orange); outline-offset: 1px; }
+.hero-row { display: flex; align-items: center; gap: var(--space-3); height: 51px; padding: 0 18px 0 9px; margin-bottom: 7px; border-radius: var(--radius-full); background: var(--gray-100); font-size: var(--text-md); opacity: 0; }
+.hero-row .ic { width: 33px; height: 33px; border-radius: 50%; background: var(--gray-200); display: grid; place-items: center; color: var(--gray-500); }
+.hero-row b { font-weight: var(--weight-regular); flex: 1; }
+.hero-pill { left: 0; right: 0; margin: auto; width: fit-content; top: 542px; height: 27px; padding: 0 var(--space-2); border-radius: var(--radius-sm); background: var(--orange-bg); color: var(--orange); font-size: 17px; font-weight: var(--weight-medium); line-height: 27px; opacity: 0; font-variant-numeric: tabular-nums; }
 
 /* Guide, wide screens (Figma "Animation - Sidebar"): a light card of text tabs in the empty top-left of the dial stage.
-   Tabs 30%, hover 70%, active 100% on #f0f0f0; the active tab's helper line sits beside the card. */
-.hero-guide { position: absolute; left: max(24px, calc(50% - 696px)); top: 60px; z-index: 2; }
-.hero-guide ol { list-style: none; margin: 0; padding: 4px; width: 128px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; border-radius: 8px; background: #fafafa; }
+   Tabs 30%, hover 70%, active 100% on gray-100; the active tab's helper line sits beside the card. */
+.hero-guide { position: absolute; left: max(var(--space-6), calc(50% - 696px)); top: 60px; z-index: 2; }
+.hero-guide ol { list-style: none; margin: 0; padding: var(--space-1); width: 128px; display: flex; flex-direction: column; gap: 2px; border-radius: var(--radius-sm); background: var(--gray-50); }
 .hero-guide li { position: relative; }
-.hero-guide button { display: block; width: 100%; padding: 4px 10px; border: 0; border-radius: 4px; background: none; font: inherit; font-size: 13px; font-weight: 500; line-height: 20px; letter-spacing: -0.01em; color: rgba(2,2,2,.3); text-align: left; white-space: nowrap; cursor: pointer; transition: background .2s, color .2s; }
-.hero-guide button:hover { color: rgba(2,2,2,.7); }
-.hero-guide li.on button:hover { color: rgba(2,2,2,.3); } /* covered by the highlight anyway */
+.hero-guide button, .hero-guide-hl span { display: block; width: 100%; padding: var(--space-1) 10px; font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: 20px; letter-spacing: var(--tracking-tight); text-align: left; white-space: nowrap; }
+.hero-guide button { border: 0; border-radius: var(--radius-xs); background: none; font-family: inherit; color: var(--ink-30); cursor: pointer; transition: color var(--dur-fast); }
+.hero-guide button:hover { color: var(--ink-70); }
+.hero-guide li.on button:hover { color: var(--ink-30); } /* covered by the highlight anyway */
+.hero-guide button:focus-visible { outline: var(--focus-ring); outline-offset: 1px; }
 /* the highlight: the same list in its active look, clipped to the active tab; the clip glides between tabs */
-.hero-guide-hl { position: absolute; inset: 0; pointer-events: none; transition: clip-path .4s cubic-bezier(.4,0,.2,1); clip-path: inset(4px 4px 100% 4px round 4px); }
-.hero-guide-hl ol { background: #f0f0f0; }
-.hero-guide-hl span { display: block; padding: 4px 10px; font-size: 13px; font-weight: 500; line-height: 20px; letter-spacing: -0.01em; color: #020202; white-space: nowrap; }
-.hero-guide button:focus-visible { outline: 2px solid var(--left-orange); outline-offset: 1px; }
-.hero-guide p { position: absolute; left: calc(100% + 20px); top: 50%; transform: translateY(-50%); width: 240px; margin: 0; font-size: 13px; line-height: 1.4; color: rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity .3s; }
+.hero-guide-hl { position: absolute; inset: 0; pointer-events: none; transition: clip-path var(--dur-slow) var(--ease); clip-path: inset(var(--space-1) var(--space-1) 100% var(--space-1) round var(--radius-xs)); }
+.hero-guide-hl ol { background: var(--gray-100); }
+.hero-guide-hl span { color: var(--ink); }
+.hero-guide p { position: absolute; left: calc(100% + var(--space-5)); top: 50%; transform: translateY(-50%); width: 240px; margin: 0; font-size: var(--text-sm); line-height: 1.4; color: var(--ink-40); opacity: 0; pointer-events: none; transition: opacity var(--dur); }
 .hero-guide li.on p { opacity: 1; }
 
 /* Guide, phones and narrow windows: dots and the current line under the dial. */
-.hero-dots { display: none; flex: none; padding: 8px 20px max(20px, env(safe-area-inset-bottom)); text-align: center; }
-.hero-dots .dots { display: flex; justify-content: center; gap: 4px; }
-.hero-dots button { width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; position: relative; }
-.hero-dots button::after { content: ''; position: absolute; inset: 9px; border-radius: 3px; background: #e2e2e2; transition: background .3s, inset .3s; }
-.hero-dots button.done::after { background: rgba(2,2,2,.35); }
-.hero-dots button[aria-current="step"]::after { background: #020202; inset: 9px 3px; }
-.hero-dots p { margin: 4px auto 0; max-width: 320px; min-height: 36px; font-size: 13px; line-height: 18px; color: rgba(2,2,2,.5); animation: hero-in .4s ease both; }
-.hero-dots p b { font-weight: 500; color: #020202; }
+.hero-dots { display: none; flex: none; padding: var(--space-2) var(--space-5) max(var(--space-5), env(safe-area-inset-bottom)); text-align: center; }
+.hero-dots .dots { display: flex; justify-content: center; gap: var(--space-1); }
+.hero-dots button { position: relative; width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
+.hero-dots button::after { content: ''; position: absolute; inset: 9px; border-radius: 3px; background: var(--gray-200); transition: background var(--dur), inset var(--dur); }
+.hero-dots button.done::after { background: var(--ink-40); }
+.hero-dots button[aria-current="step"]::after { background: var(--ink); inset: 9px 3px; }
+.hero-dots button:focus-visible { outline: var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-sm); }
+.hero-dots p { margin: var(--space-1) auto 0; max-width: 320px; min-height: 36px; font-size: var(--text-sm); line-height: 18px; color: var(--ink-50); animation: hero-in var(--dur-slow) var(--ease) both; }
+.hero-dots p b { font-weight: var(--weight-medium); color: var(--ink); }
 @keyframes hero-in { from { opacity: 0; transform: translateY(4px); } }
 @media (max-width: 1023px) {
   .hero-guide { display: none; }

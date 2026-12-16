@@ -32,12 +32,11 @@ const icons = {
   train: <path d="M2 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm2 0v3h8V4zm1 5.2a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8m6 0a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8M4 13h8l1 1.5H3z" />,
 }
 
-export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boolean }) {
+export function HeroGauge() {
   const wrap = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const hero = useRef<Hero>(null)
   const [step, setStep] = useState(-1)
-  const [slow, setSlow] = useState(false)
 
   // Fit the dial stage into the space under the heading, never above 1:1, pinned to the bottom.
   // When space is short, crop the empty strip under the bar before shrinking anything.
@@ -46,7 +45,10 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
     const ro = new ResizeObserver(() => {
       const h = el.clientHeight - STAGE_GAP
       const s = Math.min(1, h / STAGE_CONTENT_H, el.clientWidth / STAGE_MIN_W)
-      const dy = Math.max(0, STAGE_H * s - h)
+      // Tall, narrow screens (tablets in portrait) have room to spare above the dial: split it above and below
+      // instead of leaving one big gap under the heading. Small leftovers stay below, as in the Figma frame.
+      const spare = h - STAGE_CONTENT_H * s
+      const dy = spare > 60 ? -spare / 2 : Math.max(0, STAGE_H * s - h)
       frame.current!.style.transform = `translateX(-50%) translateY(${dy}px) scale(${s})`
     })
     ro.observe(el)
@@ -85,7 +87,7 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
         <SiteBar />
         <h1 className="hero-h1">Know what’s left.<br /><span>Watch it grow.</span></h1>
         <a className="hero-store" href="#">
-          <svg width="12.25" height="15" viewBox="0 0 12.2461 15" aria-hidden="true"><path fill="#fff" d="M11.8398 5.1135C11.7528 5.181 10.2168 6.0465 10.2168 7.971C10.2168 10.197 12.1713 10.9845 12.2298 11.004C12.2208 11.052 11.9193 12.0825 11.1993 13.1325C10.5573 14.0565 9.88681 14.979 8.86681 14.979C7.84681 14.979 7.58431 14.3865 6.40681 14.3865C5.25931 14.3865 4.85131 14.9985 3.91831 14.9985C2.98531 14.9985 2.33431 14.1435 1.58581 13.0935C0.718811 11.8605 0.0183105 9.945 0.0183105 8.127C0.0183105 5.211 1.91431 3.6645 3.78031 3.6645C4.77181 3.6645 5.59831 4.3155 6.22081 4.3155C6.81331 4.3155 7.73731 3.6255 8.86531 3.6255C9.29281 3.6255 10.8288 3.6645 11.8398 5.1135ZM8.32981 2.391C8.79631 1.8375 9.12631 1.0695 9.12631 0.3015C9.12631 0.195 9.11731 0.087 9.09781 0C8.33881 0.0285 7.43581 0.5055 6.89131 1.137C6.46381 1.623 6.06481 2.391 6.06481 3.1695C6.06481 3.2865 6.08431 3.4035 6.09331 3.441C6.14131 3.45 6.21931 3.4605 6.29731 3.4605C6.97831 3.4605 7.83481 3.0045 8.32981 2.391Z" /></svg>
+          <svg width="12.25" height="15" viewBox="0 0 12.2461 15" aria-hidden="true"><path fill="currentColor" d="M11.8398 5.1135C11.7528 5.181 10.2168 6.0465 10.2168 7.971C10.2168 10.197 12.1713 10.9845 12.2298 11.004C12.2208 11.052 11.9193 12.0825 11.1993 13.1325C10.5573 14.0565 9.88681 14.979 8.86681 14.979C7.84681 14.979 7.58431 14.3865 6.40681 14.3865C5.25931 14.3865 4.85131 14.9985 3.91831 14.9985C2.98531 14.9985 2.33431 14.1435 1.58581 13.0935C0.718811 11.8605 0.0183105 9.945 0.0183105 8.127C0.0183105 5.211 1.91431 3.6645 3.78031 3.6645C4.77181 3.6645 5.59831 4.3155 6.22081 4.3155C6.81331 4.3155 7.73731 3.6255 8.86531 3.6255C9.29281 3.6255 10.8288 3.6645 11.8398 5.1135ZM8.32981 2.391C8.79631 1.8375 9.12631 1.0695 9.12631 0.3015C9.12631 0.195 9.11731 0.087 9.09781 0C8.33881 0.0285 7.43581 0.5055 6.89131 1.137C6.46381 1.623 6.06481 2.391 6.06481 3.1695C6.06481 3.2865 6.08431 3.4035 6.09331 3.441C6.14131 3.45 6.21931 3.4605 6.29731 3.4605C6.97831 3.4605 7.83481 3.0045 8.32981 2.391Z" /></svg>
           Download on the App Store
         </a>
       </header>
@@ -93,14 +95,14 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
       <div className="hero-stage" ref={wrap}>
         <div className="hero-frame" ref={frame}>
           <svg className="hero-dial" viewBox={`0 0 ${FRAME_W} 1024`} aria-hidden="true">
-            <circle cx={CX} cy={CY} r={690.8} fill="#f8f8f8" />
-            <g data-h="gTicks" stroke="#e8e8e8" strokeWidth={2}>
+            <circle className="hero-disc" cx={CX} cy={CY} r={690.8} />
+            <g data-h="gTicks" className="hero-gticks" strokeWidth={2}>
               {GRAY.map(t => <line key={t.a} {...t} />)}
             </g>
-            <g data-h="oTicks" stroke="var(--left-orange)" strokeWidth={2}>
+            <g data-h="oTicks" stroke="var(--orange)" strokeWidth={2}>
               {ORANGE.map(({ a, ...t }) => <line key={a} data-a={a} opacity={0} {...t} />)}
             </g>
-            <rect data-h="needle" x={717.5} y={615} width={5} height={30.5} rx={1.5} fill="var(--left-orange)" opacity={0} />
+            <rect data-h="needle" x={717.5} y={615} width={5} height={30.5} rx={1.5} fill="var(--orange)" opacity={0} />
           </svg>
 
           <div className="hero-tx">
@@ -157,12 +159,6 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
         <p key={current.name}><b>{current.name}</b> {current.help}</p>
       </div>
 
-      {controls && (
-        <div className="hero-ctl" aria-label="Animation controls (dev only)">
-          <button onClick={() => hero.current?.play()}>Replay</button>
-          <button aria-pressed={slow} onClick={() => { hero.current?.setSpeed(slow ? 1 : 0.5); setSlow(!slow) }}>0.5×</button>
-        </div>
-      )}
     </div>
   )
 }
