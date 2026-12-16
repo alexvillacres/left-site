@@ -32,7 +32,8 @@ function setMoney(el: HTMLElement, text: string) {
 
 type Anim = { stop: () => void; then: (f: () => void) => Promise<unknown> }
 
-export function createHero(root: HTMLElement, onStep: (i: number) => void) {
+// onStep(i, dwell): step i started; dwell is how long autoplay will stay on it (ms), or 0 when it won't move on by itself
+export function createHero(root: HTMLElement, onStep: (i: number, dwell: number) => void) {
   const q = <T extends Element = HTMLElement>(k: string) => root.querySelector(`[data-h="${k}"]`) as unknown as T
   const num = q('num'), chip = q('chip'), lbl = q('lbl'), pill = q('pill')
   const cats = [q('catI'), q('catE'), q('catS'), q('catR')]
@@ -55,7 +56,7 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 
   const cur = { idx: -1, num: 0, spend: 0, last: 0, dial: [0, 0, 0], dialOn: false, rows: 0, chip: '', lbl: '' }
-  let speed = 1, expOrange = true, runId = 0, live: Anim[] = []
+  let speed = 1, expOrange = true, runId = 0, live: Anim[] = [], dwell = 0
   const track = (a: Anim) => (live.push(a), a)
   const stopAll = () => { live.forEach(a => { try { a.stop() } catch { /* done */ } }); live = [] }
   const D = (s: number, inst?: boolean) => (inst || reduced ? 0 : s / speed)
@@ -217,7 +218,7 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
 
   function go(i: number, inst?: boolean) {
     const st = STEPS[i], prev = cur.idx
-    cur.idx = i; onStep(i)
+    cur.idx = i; onStep(i, inst ? 0 : dwell / speed); dwell = 0
     if (i === 0) { spin(gRing, -grayTicks(INCOME - cur.num) * GRAY_PITCH, D(1.2, inst)); tweenNum(INCOME, D(1.2, inst)); setBar(st, D(1.2, inst)); return }
     const isDiv = !!st.dial && !STEPS[prev]?.dial // the ÷ step: first step with the dial out
     const dur = D(isDiv || st.next ? 1.6 : 0.9, inst)
@@ -263,7 +264,10 @@ export function createHero(root: HTMLElement, onStep: (i: number) => void) {
     reset()
     try {
       await wait(400, id)
-      for (let i = 0; i < STEPS.length; i++) { go(i); await wait(i === 0 ? 2000 : STEPS[i].land ? 2800 : 1900, id) }
+      for (let i = 0; i < STEPS.length; i++) {
+        const ms = i === 0 ? 2000 : STEPS[i].land ? 2800 : 1900, last = i === STEPS.length - 1
+        dwell = ms + (last ? 2200 : 0); go(i); await wait(ms, id)
+      }
       await wait(2200, id)
       play()
     } catch { /* cancelled */ }

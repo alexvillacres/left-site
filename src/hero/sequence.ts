@@ -13,6 +13,7 @@ export const PURCHASES = [
 export type ChipKind = 'exp' | 'sav' | 'spd' | 'div' | 'spt' | 'add'
 export type Step = {
   name: string
+  help: string // one line of guide text shown beside the active step
   num: number
   chip: [ChipKind, string] | null
   label: string
@@ -32,14 +33,15 @@ const spent = (n: number) => PURCHASES.slice(0, n).reduce((s, p) => s + p.amount
 
 export const STEPS: Step[] = [
   // chip: the quiet gray line under the number, saying what was just applied
-  { name: 'Income', num: INCOME, chip: null, label: 'income', bar: [0, 0], green: false },
-  { name: 'Expenses', num: INCOME - EXPENSES, chip: ['exp', `-${fmt(EXPENSES)}`], label: 'expenses', bar: [EXPENSES, 0], green: false },
+  { name: 'Income', help: 'Start with what you earn this month.', num: INCOME, chip: null, label: 'income', bar: [0, 0], green: false },
+  { name: 'Expenses', help: 'Take out rent and bills.', num: INCOME - EXPENSES, chip: ['exp', `-${fmt(EXPENSES)}`], label: 'expenses', bar: [EXPENSES, 0], green: false },
   // Savings and Spendable are one step: -$500 counts down, then the caption becomes "spendable this month"
   // while the green segment and its pill fade in.
-  { name: 'Savings', num: INCOME - EXPENSES - SAVINGS, chip: ['sav', `-${fmt(SAVINGS)}`], label: 'spendable', bar: [EXPENSES, SAVINGS], green: false, land: { chip: ['spd', 'spendable this month'], green: true } },
-  { name: `÷ ${DAYS}`, num: DAILY, chip: ['div', `÷ ${DAYS} days`], label: 'left today', bar: [EXPENSES, SAVINGS], green: true, dial: true, spend: 0, land: { chip: ['spt', 'left today'] } },
+  { name: 'Savings', help: 'Set aside savings. The rest is spendable.', num: INCOME - EXPENSES - SAVINGS, chip: ['sav', `-${fmt(SAVINGS)}`], label: 'spendable', bar: [EXPENSES, SAVINGS], green: false, land: { chip: ['spd', 'spendable this month'], green: true } },
+  { name: `÷ ${DAYS}`, help: 'Split it across the month.', num: DAILY, chip: ['div', `÷ ${DAYS} days`], label: 'left today', bar: [EXPENSES, SAVINGS], green: true, dial: true, spend: 0, land: { chip: ['spt', 'left today'] } },
   ...PURCHASES.map((p, i): Step => ({
     name: ['Cortado', "Trader Joe's"][i] ?? p.name,
+    help: 'Spend, and today’s number updates.',
     num: DAILY - spent(i + 1),
     chip: ['spt', 'left today'], // static during purchases; the pill above the needle names the purchase
     label: 'left today',
@@ -50,5 +52,5 @@ export const STEPS: Step[] = [
     rows: i + 1,
   })),
   // Next day: purchases clear, the dial turns one day, and $23 left over + $61 lands on the $84 marker.
-  { name: 'Next day', num: DAILY * 2 - spent(PURCHASES.length), chip: ['add', `+${fmt(DAILY)}`], label: 'left today', bar: [EXPENSES, SAVINGS], green: true, dial: true, spend: 0, rows: 0, next: true, land: { chip: ['spt', 'left today'] } },
+  { name: 'Next day', help: 'Whatever’s left rolls into tomorrow.', num: DAILY * 2 - spent(PURCHASES.length), chip: ['add', `+${fmt(DAILY)}`], label: 'left today', bar: [EXPENSES, SAVINGS], green: true, dial: true, spend: 0, rows: 0, next: true, land: { chip: ['spt', 'left today'] } },
 ]

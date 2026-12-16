@@ -37,6 +37,7 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
   const frame = useRef<HTMLDivElement>(null)
   const hero = useRef<Hero>(null)
   const [step, setStep] = useState(-1)
+  const [beat, setBeat] = useState({ n: 0, dwell: 0 }) // n restarts the progress fill; dwell is its length in ms
   const [slow, setSlow] = useState(false)
 
   // Fit the dial stage into the space under the heading, never above 1:1, pinned to the bottom.
@@ -54,16 +55,22 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
   }, [])
 
   useEffect(() => {
-    const h = createHero(frame.current!, setStep)
+    const h = createHero(frame.current!, (i, dwell) => { setStep(i); setBeat(b => ({ n: b.n + 1, dwell })) })
     hero.current = h
     h.play()
     const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLElement && e.target.closest('input, textarea')) return
       if (e.key === 'ArrowRight') h.next()
       if (e.key === 'ArrowLeft') h.prev()
     }
-    if (controls) addEventListener('keydown', onKey)
+    addEventListener('keydown', onKey)
     return () => { h.destroy(); removeEventListener('keydown', onKey) }
-  }, [controls])
+  }, [])
+
+  // Clicking a step shows it and stops autoplay there.
+  const pick = (i: number) => hero.current?.jump(i)
+  const fill = (i: number) => (i < step ? 'done' : i === step ? (beat.dwell ? 'run' : 'done') : '')
+  const current = STEPS[Math.max(0, step)]
 
   return (
     <div className="hero-wrap">
@@ -116,16 +123,32 @@ export function HeroGauge({ controls = import.meta.env.DEV }: { controls?: boole
             <span className="cat cat-spd" data-h="catR"><b>Spendable</b></span>
           </div>
         </div>
+        {/* The guide: a vertical stepper beside the dial on wide screens, dots under it on phones. */}
+        <nav className="hero-guide" aria-label="How Left works">
+          <ol>
+            {STEPS.map((s, i) => (
+              <li key={s.name} className={i === step ? 'on' : ''}>
+                <span className="bar"><i key={i === step ? beat.n : 'x'} className={fill(i)} style={{ animationDuration: `${beat.dwell}ms` }} /></span>
+                <button aria-current={i === step ? 'step' : undefined} onClick={() => pick(i)}>{s.name}</button>
+                <p>{s.help}</p>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
+
+      <div className="hero-dots">
+        <div className="dots" role="group" aria-label="Steps">
+          {STEPS.map((s, i) => (
+            <button key={s.name} aria-label={s.name} aria-current={i === step ? 'step' : undefined} className={i < step ? 'done' : ''} onClick={() => pick(i)} />
+          ))}
+        </div>
+        <p key={current.help}><b>{current.name}</b> {current.help}</p>
       </div>
 
       {controls && (
         <div className="hero-ctl" aria-label="Animation controls (dev only)">
           <button onClick={() => hero.current?.play()}>Replay</button>
-          <div className="hero-steps" role="group" aria-label="Jump to step">
-            {STEPS.map((s, i) => (
-              <button key={s.name} aria-pressed={i === step} onClick={() => hero.current?.jump(i)}>{s.name}</button>
-            ))}
-          </div>
           <button aria-pressed={slow} onClick={() => { hero.current?.setSpeed(slow ? 1 : 0.5); setSlow(!slow) }}>0.5×</button>
         </div>
       )}

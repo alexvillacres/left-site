@@ -55,12 +55,49 @@
 .hero-pill { left: 0; right: 0; margin: auto; width: fit-content; top: 542px; height: 27px; padding: 0 8px; border-radius: 7px; background: #fde4da; color: var(--left-orange); font-size: 17px; font-weight: 500; line-height: 27px; opacity: 0; font-variant-numeric: tabular-nums; }
 
 /* dev-only controls: a small floating bar on the left edge, clear of the visual */
-.hero-ctl { position: fixed; left: 12px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; padding: 4px; border-radius: 12px; background: rgba(255,255,255,.92); box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 4px 16px rgba(0,0,0,.06); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 12px; z-index: 10; }
-.hero-ctl button { font: inherit; height: 26px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: #333; text-align: left; cursor: pointer; }
+.hero-ctl { position: fixed; right: 12px; top: 12px; display: flex; gap: 2px; padding: 4px; border-radius: 12px; background: rgba(255,255,255,.92); box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 4px 16px rgba(0,0,0,.06); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 12px; z-index: 10; }
+.hero-ctl button { font: inherit; height: 26px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: #333; cursor: pointer; }
 .hero-ctl button:hover { background: #f1f1f1; }
 .hero-ctl button[aria-pressed="true"] { background: #111; color: #fff; }
 .hero-ctl button:focus-visible { outline: 2px solid var(--left-orange); outline-offset: 1px; }
-.hero-steps { display: flex; flex-direction: column; gap: 2px; padding: 2px 0; margin: 2px 0; border-block: 1px solid #eee; }
+
+/* Guide, wide screens: a vertical stepper in the empty top-left of the dial stage (above the ring).
+   Each step has a thin line; done steps are dark, the current one fills over the time autoplay stays on it. */
+.hero-guide { position: absolute; left: max(32px, calc(50% - 680px)); top: 24px; width: 240px; z-index: 2; }
+.hero-guide ol { list-style: none; margin: 0; padding: 0; }
+.hero-guide li { position: relative; padding: 5px 0 5px 16px; }
+.hero-guide .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: #ececec; overflow: hidden; }
+.hero-guide li:first-child .bar { border-radius: 2px 2px 0 0; }
+.hero-guide li:last-child .bar { border-radius: 0 0 2px 2px; }
+.hero-guide .bar i { position: absolute; inset: 0; background: #020202; transform-origin: top; transform: scaleY(0); }
+.hero-guide .bar i.done { transform: none; }
+.hero-guide .bar i.run { animation: hero-fill linear forwards; }
+@keyframes hero-fill { from { transform: scaleY(0); } to { transform: none; } }
+.hero-guide button { display: block; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; line-height: 20px; color: rgba(2,2,2,.3); cursor: pointer; transition: color .3s; text-align: left; }
+.hero-guide button:hover { color: rgba(2,2,2,.6); }
+.hero-guide li.on button { color: #020202; }
+.hero-guide button:focus-visible { outline: 2px solid var(--left-orange); outline-offset: 2px; border-radius: 4px; }
+.hero-guide p { margin: 0; max-height: 0; opacity: 0; overflow: hidden; font-size: 13px; line-height: 18px; color: rgba(2,2,2,.5); transition: max-height .4s cubic-bezier(.4,0,.2,1), opacity .3s, margin .4s; }
+.hero-guide li.on p { max-height: 40px; opacity: 1; margin-top: 2px; }
+
+/* Guide, phones and narrow windows: dots and the current line under the dial. */
+.hero-dots { display: none; flex: none; padding: 8px 20px max(20px, env(safe-area-inset-bottom)); text-align: center; }
+.hero-dots .dots { display: flex; justify-content: center; gap: 4px; }
+.hero-dots button { width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; position: relative; }
+.hero-dots button::after { content: ''; position: absolute; inset: 9px; border-radius: 3px; background: #e2e2e2; transition: background .3s, inset .3s; }
+.hero-dots button.done::after { background: rgba(2,2,2,.35); }
+.hero-dots button[aria-current="step"]::after { background: #020202; inset: 9px 3px; }
+.hero-dots p { margin: 4px auto 0; max-width: 320px; min-height: 36px; font-size: 13px; line-height: 18px; color: rgba(2,2,2,.5); animation: hero-in .4s ease both; }
+.hero-dots p b { font-weight: 500; color: #020202; }
+@keyframes hero-in { from { opacity: 0; transform: translateY(4px); } }
+@media (max-width: 1023px) {
+  .hero-guide { display: none; }
+  .hero-dots { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-guide .bar i.run { animation: none; transform: none; }
+  .hero-dots p { animation: none; }
+}
 
 /* the thousands comma keeps its proportional width; only digits are tabular */
 .pn { font-variant-numeric: proportional-nums; }
