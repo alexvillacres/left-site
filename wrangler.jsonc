@@ -4,8 +4,17 @@
   "name": "left-site",
   "compatibility_date": "2026-12-01",
   "build": { "command": "npm run build" },
+  // Runs only for /api/*; everything else is a static file.
+  "main": "worker/index.ts",
+  // Beta signups: key = email, value = signup date. No id on purpose: the first deploy creates the namespace,
+  // and later deploys keep using it.
+  "kv_namespaces": [{ "binding": "BETA_SIGNUPS" }],
+  // 5 signups a minute per IP address
+  "ratelimits": [{ "name": "BETA_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
     "not_found_handling": "404-page"
   }
 }
