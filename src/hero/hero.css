@@ -10,10 +10,11 @@
 .hero-h1 span { color: var(--ink-40); }
 /* Beta signup, in place of the App Store button: one pill holding the email field and the ink button. */
 .beta, .beta-done { position: relative; z-index: 3; margin: var(--space-8) 0 0; height: 45px; border-radius: var(--radius-full); font-size: var(--text-md); letter-spacing: var(--tracking-tighter); }
-.beta { display: flex; width: 100%; max-width: 340px; padding: var(--space-1); background: var(--gray-100); }
+.beta { display: flex; min-width: min(340px, 100%); max-width: min(560px, 100%); transition: width var(--dur-fast) var(--ease-out); padding: var(--space-1); background: var(--gray-100); }
 .beta:has(.beta-email:focus-visible) { outline: var(--focus-ring); outline-offset: 2px; }
 .beta-email { flex: 1; min-width: 0; padding: 0 var(--space-3) 0 var(--space-4); border: 0; border-radius: var(--radius-full); background: none; color: var(--ink); font: inherit; letter-spacing: inherit; outline: none; }
 .beta-email::placeholder { color: var(--ink-60); opacity: 1; }
+.beta-sizer { position: absolute; visibility: hidden; white-space: pre; pointer-events: none; } /* the typed text at its natural width, for measuring */
 .beta-trap { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 .beta button { flex: none; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-full); background: var(--ink); color: var(--white); font: inherit; font-weight: var(--weight-medium); letter-spacing: inherit; white-space: nowrap; cursor: pointer; transition: opacity var(--dur-fast); }
 .beta button[aria-disabled="true"] { opacity: 0.5; cursor: default; }
@@ -113,7 +114,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-dots p { animation: none; }
-  .hero-guide-hl { transition: none; }
+  .hero-guide-hl, .beta { transition: none; }
 }
 
 /* the thousands comma keeps its proportional width; only digits are tabular */
