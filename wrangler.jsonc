@@ -16,5 +16,8 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"],
     "not_found_handling": "404-page"
-  }
+  },
+  // Pull request previews fail to build without this block. It leaves out the signup storage on purpose,
+  // so previews show the form but can't save to the real list.
+  "previews": {}
 }
