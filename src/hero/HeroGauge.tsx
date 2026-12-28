@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { BAR_PATH, createHero, CX, CY, type Hero } from './engine'
 import { PURCHASES, TABS } from './sequence'
+import { BetaForm } from './BetaForm'
 import { SiteBar } from '../site/SiteBar'
 import './hero.css'
 
@@ -61,7 +62,7 @@ export function HeroGauge() {
     hero.current = h
     h.play()
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLElement && e.target.closest('input, textarea, [contenteditable]')) return
+      if (e.target instanceof HTMLElement && e.target.closest('form, input, textarea, [contenteditable]')) return
       if (e.metaKey || e.ctrlKey || e.altKey) return
       if (e.key === 'ArrowRight') h.next()
       if (e.key === 'ArrowLeft') h.prev()
@@ -72,7 +73,7 @@ export function HeroGauge() {
       }
     }
     // A focused button clicks itself when space is released; the space already went to play/pause.
-    const onKeyUp = (e: KeyboardEvent) => { if (e.key === ' ' && e.target instanceof HTMLElement && e.target.closest('button, a')) e.preventDefault() }
+    const onKeyUp = (e: KeyboardEvent) => { if (e.key === ' ' && e.target instanceof HTMLElement && e.target.closest('button, a') && !e.target.closest('form')) e.preventDefault() }
     addEventListener('keydown', onKey)
     addEventListener('keyup', onKeyUp)
     return () => { h.destroy(); removeEventListener('keydown', onKey); removeEventListener('keyup', onKeyUp) }
@@ -106,10 +107,7 @@ export function HeroGauge() {
       <header className="hero-head">
         <SiteBar />
         <h1 className="hero-h1">Know what’s left.<br /><span>Watch it grow.</span></h1>
-        <a className="hero-store" href="#">
-          <svg width="12.25" height="15" viewBox="0 0 12.2461 15" aria-hidden="true"><path fill="currentColor" d="M11.8398 5.1135C11.7528 5.181 10.2168 6.0465 10.2168 7.971C10.2168 10.197 12.1713 10.9845 12.2298 11.004C12.2208 11.052 11.9193 12.0825 11.1993 13.1325C10.5573 14.0565 9.88681 14.979 8.86681 14.979C7.84681 14.979 7.58431 14.3865 6.40681 14.3865C5.25931 14.3865 4.85131 14.9985 3.91831 14.9985C2.98531 14.9985 2.33431 14.1435 1.58581 13.0935C0.718811 11.8605 0.0183105 9.945 0.0183105 8.127C0.0183105 5.211 1.91431 3.6645 3.78031 3.6645C4.77181 3.6645 5.59831 4.3155 6.22081 4.3155C6.81331 4.3155 7.73731 3.6255 8.86531 3.6255C9.29281 3.6255 10.8288 3.6645 11.8398 5.1135ZM8.32981 2.391C8.79631 1.8375 9.12631 1.0695 9.12631 0.3015C9.12631 0.195 9.11731 0.087 9.09781 0C8.33881 0.0285 7.43581 0.5055 6.89131 1.137C6.46381 1.623 6.06481 2.391 6.06481 3.1695C6.06481 3.2865 6.08431 3.4035 6.09331 3.441C6.14131 3.45 6.21931 3.4605 6.29731 3.4605C6.97831 3.4605 7.83481 3.0045 8.32981 2.391Z" /></svg>
-          Download on the App Store
-        </a>
+        <BetaForm />
       </header>
 
       <div className="hero-stage" ref={wrap}>

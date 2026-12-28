@@ -33,7 +33,7 @@
   --weight-regular: 400;
   --weight-medium: 500;
   --text-sm: 13px;   /* nav, guide tabs, helper lines, captions */
-  --text-md: 14px;   /* App Store button, dial captions and pills, updated date */
+  --text-md: 14px;   /* beta signup, dial captions and pills, updated date */
   --text-base: 16px; /* body copy */
   --text-lg: 19px;   /* lede, section headings */
   --text-xl: 40px;   /* page titles */
@@ -59,6 +59,7 @@
 
   /* motion */
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* starts fast: the beta field keeping up with typing */
   --dur-fast: 0.2s;
   --dur: 0.3s;
   --dur-slow: 0.4s;

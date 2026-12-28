@@ -8,9 +8,21 @@
 /* Figma: 64px, 95% line height, -2% tracking; second line 40% ink. Shrinks only on narrow screens. */
 .hero-h1 { margin: clamp(var(--space-6), 7.1dvh, 73px) 0 0; font-weight: var(--weight-medium); font-size: clamp(40px, 11vw, var(--text-hero)); line-height: 0.95; letter-spacing: var(--tracking-tighter); color: var(--ink); font-variation-settings: "opsz" 14; } /* Figma sets opsz 14; the browser would pick the tighter display cut at 64px */
 .hero-h1 span { color: var(--ink-40); }
-.hero-store { margin-top: var(--space-8); display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4); border-radius: var(--radius-full); background: var(--ink); color: var(--white); font-size: var(--text-md); font-weight: var(--weight-medium); line-height: 1.5; letter-spacing: var(--tracking-tighter); text-decoration: none; white-space: nowrap; }
-.hero-store svg { display: block; margin: 0 2.875px; } /* icon centred in an 18px box, as in Figma */
-.hero-store:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+/* Beta signup, in place of the App Store button: one pill holding the email field and the ink button. */
+.beta, .beta-done { position: relative; z-index: 3; margin: var(--space-8) 0 0; height: 45px; border-radius: var(--radius-full); font-size: var(--text-md); letter-spacing: var(--tracking-tighter); }
+.beta { display: flex; min-width: min(340px, 100%); max-width: min(560px, 100%); transition: width var(--dur-fast) var(--ease-out); padding: var(--space-1); background: var(--gray-100); }
+.beta:has(.beta-email:focus-visible) { outline: var(--focus-ring); outline-offset: 2px; }
+.beta-email { flex: 1; min-width: 0; padding: 0 var(--space-3) 0 var(--space-4); border: 0; border-radius: var(--radius-full); background: none; color: var(--ink); font: inherit; letter-spacing: inherit; outline: none; }
+.beta-email::placeholder { color: var(--ink-60); opacity: 1; }
+.beta-sizer { position: absolute; visibility: hidden; white-space: pre; pointer-events: none; } /* the typed text at its natural width, for measuring */
+.beta-trap { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.beta button { flex: none; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-full); background: var(--ink); color: var(--white); font: inherit; font-weight: var(--weight-medium); letter-spacing: inherit; white-space: nowrap; cursor: pointer; transition: opacity var(--dur-fast); }
+.beta button[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+.beta button:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+/* in the gap above the field: below it, the purchase rows slide in */
+.beta-error { position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); margin: 0; font-size: var(--text-sm); line-height: 18px; letter-spacing: var(--tracking-tight); color: var(--ink-70); }
+.beta-done { display: flex; align-items: center; font-weight: var(--weight-medium); outline: none; }
+@media (pointer: coarse) { .beta-email { font-size: var(--text-base); } } /* iOS zooms the page into smaller fields */
 
 /* The dial part of the 1440x1024 Figma frame (y >= 369), scaled down only when the stage is too short or narrow. */
 .hero-stage { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; }
@@ -102,7 +114,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-dots p { animation: none; }
-  .hero-guide-hl { transition: none; }
+  .hero-guide-hl, .beta { transition: none; }
 }
 
 /* the thousands comma keeps its proportional width; only digits are tabular */

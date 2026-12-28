@@ -16,3 +16,9 @@ The hero gauge lives in `src/hero/`:
 Design tokens (colors, type sizes, radii, spacing, timings) live in `src/tokens.css`; every stylesheet uses them. Positions inside the dial stage are Figma frame coordinates and stay as px.
 
 Pages: `/` (landing), `/support/` and `/privacy/` (Vite multi-page build, see `vite.config.ts`).
+
+## Beta signup
+
+The form (`src/hero/BetaForm.tsx`) posts to `/api/beta`, handled by `worker/index.ts`, which saves each email and its signup date in the `BETA_SIGNUPS` KV namespace. See the list in the Cloudflare dashboard under Storage & Databases > KV.
+
+`npm run dev` serves only the pages, so the form shows an error there. To try it locally, run `npm run build && npx wrangler dev`; local signups stay on your machine.
